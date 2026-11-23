@@ -1,0 +1,117 @@
+﻿from_chunk_code,to_chunk_code,link_type,strength,reason
+HC2-H1,HC2-Q1,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q1,HC2-H1,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-H1,HC2-Q2,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q2,HC2-H1,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-H1,HC2-Q3,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q3,HC2-H1,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-H2,HC2-Q1,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q1,HC2-H2,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-H2,HC2-Q2,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q2,HC2-H2,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-H2,HC2-Q3,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q3,HC2-H2,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-H3,HC2-Q1,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q1,HC2-H3,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-H3,HC2-Q2,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q2,HC2-H3,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-H3,HC2-Q3,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q3,HC2-H3,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-H4,HC2-Q2,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q2,HC2-H4,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-H4,HC2-Q3,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q3,HC2-H4,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-I1,HC2-Q2,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q2,HC2-I1,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-I1,HC2-Q4,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q4,HC2-I1,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-I1,HC2-Q5,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q5,HC2-I1,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-I2,HC2-Q2,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q2,HC2-I2,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-I2,HC2-Q4,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q4,HC2-I2,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-I3,HC2-Q5,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q5,HC2-I3,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-I3,HC2-Q6,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q6,HC2-I3,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-I4,HC2-Q2,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q2,HC2-I4,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-I4,HC2-Q4,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q4,HC2-I4,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-I4,HC2-Q5,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q5,HC2-I4,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-I5,HC2-Q4,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q4,HC2-I5,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-J1,HC2-Q3,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q3,HC2-J1,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-J2,HC2-Q3,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q3,HC2-J2,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-J3,HC2-Q3,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q3,HC2-J3,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-K1,HC2-Q6,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q6,HC2-K1,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-K2,HC2-Q6,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q6,HC2-K2,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-K3,HC2-Q2,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q2,HC2-K3,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-K3,HC2-Q3,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q3,HC2-K3,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-K3,HC2-Q6,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q6,HC2-K3,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-K4,HC2-Q7,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q7,HC2-K4,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-K5,HC2-Q8,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q8,HC2-K5,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-K6,HC2-Q8,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q8,HC2-K6,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-K7,HC2-Q9,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q9,HC2-K7,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-K8,HC2-Q4,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q4,HC2-K8,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-K8,HC2-Q8,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q8,HC2-K8,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-L1,HC2-Q10,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q10,HC2-L1,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-L1,HC2-Q13,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q13,HC2-L1,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-L2,HC2-Q10,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q10,HC2-L2,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-L2,HC2-Q11,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q11,HC2-L2,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-L2,HC2-Q12,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q12,HC2-L2,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-L3,HC2-Q10,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q10,HC2-L3,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-L3,HC2-Q11,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q11,HC2-L3,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-L3,HC2-Q12,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q12,HC2-L3,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-L3,HC2-Q13,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q13,HC2-L3,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-L4,HC2-Q11,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q11,HC2-L4,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-L4,HC2-Q12,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q12,HC2-L4,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-L5,HC2-Q10,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q10,HC2-L5,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-L6,HC2-Q10,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q10,HC2-L6,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-L6,HC2-Q11,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q11,HC2-L6,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-L6,HC2-Q12,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q12,HC2-L6,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-L7,HC2-Q10,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q10,HC2-L7,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-L7,HC2-Q11,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q11,HC2-L7,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-L7,HC2-Q12,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q12,HC2-L7,related_notes,supporting,Reciprocal link to official Notes chunk.
+HC2-L8,HC2-Q13,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q13,HC2-L8,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-L9,HC2-Q13,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q13,HC2-L9,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-L10,HC2-Q13,related_qa,primary,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q13,HC2-L10,related_notes,primary,Reciprocal link to official Notes chunk.
+HC2-L11,HC2-Q10,related_qa,supporting,Editorial topic match; verify against exact official Notes and Q&A.
+HC2-Q10,HC2-L11,related_notes,supporting,Reciprocal link to official Notes chunk.

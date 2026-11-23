@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Challah Part 2 review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#19243b;font:15px/1.6 Arial,sans-serif;letter-spacing:0}header{background:white;border-bottom:1px solid #dbe2ed;padding:16px 24px}
+h1{font:700 25px Georgia,serif;color:#062a72;margin:0}h2{font-size:21px;margin:0 0 8px}h3{font-size:17px}button,input{font:inherit}button{background:white;border:1px solid #becce0;border-radius:6px;color:#062a72;padding:7px 11px;cursor:pointer}button.active{background:#062a72;color:white}button:focus-visible,summary:focus-visible{outline:2px solid #2960b9;outline-offset:2px}summary{cursor:pointer;font-weight:650}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.badge{background:#edf2fb;color:#062a72;border-radius:5px;font-size:12px;padding:2px 7px}.muted{font-size:13px;color:#526079}.warning{border-left:3px solid #c79211;background:#fff6db;padding:9px 12px;margin:8px 0;font-size:13px}
+.workspace{max-width:1360px;margin:auto;padding:18px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px}aside{min-width:0}aside input{width:100%;padding:8px;border:1px solid #becce0;border-radius:6px;margin-bottom:10px}.folders{max-height:73vh;overflow:auto}aside details{border-bottom:1px solid #dbe2ed;padding:8px 0}aside button{display:block;width:100%;text-align:start;border:0;border-radius:0;margin-top:3px;font-size:13px}main{min-width:0}.paper{background:#fff;padding:28px;overflow-wrap:anywhere;min-width:0;border:1px solid #dbe2ed;border-radius:7px;margin:12px 0}.document p{white-space:pre-wrap;line-height:1.75;margin:0 0 12px}.document img{max-width:100%;height:auto;display:block;margin:12px auto}.document .item{display:flex;gap:10px;margin:8px 0}.document .item p{flex:1;min-width:0}.marker{min-width:22px}.document table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px}.document td{border:1px solid #65738a;padding:7px;vertical-align:middle;overflow-wrap:anywhere}.document td p{margin:3px 0}.document td img{width:22px;height:auto;margin:3px auto}.table-scroll{overflow-x:auto;margin:14px 0}.document sup{font-size:.7em}.links button{margin:4px}.review{max-width:1324px;margin:16px auto;padding:16px;background:#fff;border:1px solid #dbe2ed;border-radius:7px}
+@media(max-width:760px){header{padding:12px}.workspace{display:block;padding:12px}.folders{max-height:230px}.paper{padding:16px}.document table{min-width:620px}.row{gap:6px}}
+.document .marker{min-width:30px;flex-shrink:0;white-space:nowrap;direction:ltr}
+.document .item>div{flex:1;min-width:0}
+</style></head><body>
+<header><h1>Hafrashas Challah Part 2</h1><p class="muted">Winter 5787 · English · Local review only</p><div class="row"><button id="notes" class="active">Review Notes</button><button id="qa">Official Q&A</button><button id="full">Full section</button><button id="checks">Import checks</button><span class="badge">31 Notes · 13 Q&A · 29 footnotes</span></div></header>
+<section class="review" id="review" hidden></section>
+<div class="workspace"><aside><input id="search" type="search" placeholder="Search titles or codes" aria-label="Search titles or codes"><div class="folders" id="folders"></div></aside><main><div class="row"><button id="previous" aria-label="Previous chunk">Previous</button><span id="position" class="muted"></span><button id="next" aria-label="Next chunk">Next</button></div><div id="paper"></div></main></div>
+<script id="data" type="application/json">__DATA__</script><script>
+const data=JSON.parse(document.getElementById("data").textContent),$=id=>document.getElementById(id);
+let category="notes",selected=data.chunks[0].chunk_code,full=false;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function inline(spans){
+ const parts=spans??[],text=parts.map(s=>s.text).join(""),starts=new Set(),ends=new Set();let offset=0;
+ for(const m of text.matchAll(/[\u0590-\u05ff][\u0590-\u05ff"':.\-]*(?:[ \t]+[\u0590-\u05ff][\u0590-\u05ff"':.\-]*)*/g)){starts.add(m.index);ends.add(m.index+m[0].length);}
+ return parts.map(s=>{let display="";for(const char of s.text){if(starts.has(offset))display+="\u2067";display+=char;offset+=char.length;if(ends.has(offset))display+="\u2069";}
+ let t=esc(display);if(s.bold)t="<strong>"+t+"</strong>";if(s.italic)t="<em>"+t+"</em>";if(s.underline)t="<u>"+t+"</u>";if(s.footnote)t="<sup>"+t+"</sup>";return t;}).join("");
+}
+function block(b){if(b.kind==="image")return /^data:image\/(png|jpeg|webp);base64,/.test(b.uri??"")?'<img alt="'+esc(b.alt)+'" src="'+esc(b.uri)+'" style="max-width:'+Math.min(b.displayWidth??900,900)+'px;width:100%">':"";
+ if(b.kind==="unsupported")return '<p class="warning">Unsupported original visual needs review.</p>';
+ if(b.kind==="table")return '<div class="table-scroll"><table id="table-'+b.tableNumber+'"><tbody>'+b.rows.map(row=>"<tr>"+row.map(c=>'<td colspan="'+c.colspan+'" rowspan="'+c.rowspan+'">'+c.blocks.map(block).join("")+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+ const body='<p dir="'+(b.rtl?"rtl":"ltr")+'" style="text-align:'+(["right","center"].includes(b.alignment)?b.alignment:"left")+';'+(b.kind==="heading"?'font-weight:bold;':'')+'">'+inline(b.spans)+"</p>";
+ return b.marker?'<div class="item"><span class="marker">'+esc(b.marker)+"</span>"+body+"</div>":body;}
+function doc(d){return '<div class="document">'+d.blocks.map(block).join("")+(d.footnotes.length?'<hr><h3>Source Notes</h3>'+d.footnotes.map(n=>'<div class="item"><span class="marker">['+n.id+']</span><div>'+n.blocks.map(block).join("")+"</div></div>").join(""):"")+"</div>";}
+function section(c){if(c.source_type==="notes")return c.section_key;const edge=data.links.find(l=>l.from_chunk_code===c.chunk_code);return data.chunks.find(n=>n.chunk_code===edge?.to_chunk_code)?.section_key??"Q&A";}
+const sectionNames=Object.fromEntries(["H","I","J","K","L"].map(key=>{const first=data.chunks.find(c=>c.source_type==="notes"&&c.section_key===key);return [key,first.content_document.blocks[0]?.text?.trim()||key];}));
+function filtered(){const term=$("search").value.toLowerCase().trim();return data.chunks.filter(c=>c.source_type===category&&[c.chunk_code,c.chunk_title].join(" ").toLowerCase().includes(term));}
+function choose(code){selected=code;category=data.chunks.find(c=>c.chunk_code===code).source_type;full=false;render();}
+function render(){
+ $("notes").classList.toggle("active",category==="notes");$("qa").classList.toggle("active",category==="qa");$("full").classList.toggle("active",full);
+ const rows=filtered(),current=data.chunks.find(c=>c.chunk_code===selected);
+ $("folders").replaceChildren();
+ for(const key of ["H","I","J","K","L"]){const group=rows.filter(c=>section(c)===key);if(!group.length)continue;
+ const folder=document.createElement("details");folder.open=section(current)===key||!!$("search").value;const title=document.createElement("summary");title.textContent=key+" · "+sectionNames[key];folder.append(title);
+ for(const c of group){const b=document.createElement("button");b.textContent=c.chunk_code.replace("HC2-","")+" · "+c.chunk_title;b.classList.toggle("active",c.chunk_code===selected);b.onclick=()=>choose(c.chunk_code);folder.append(b);}$("folders").append(folder);}
+ $("position").textContent=current.chunk_code+" · Source paragraphs "+current.paragraph_range;
+ const show=full?data.chunks.filter(c=>c.source_type===category&&section(c)===section(current)):[current];
+ $("paper").innerHTML=show.map(c=>'<article class="paper"><span class="badge">'+esc(c.chunk_code.replace("HC2-",""))+(c.official_shiur_number?" · Shiur "+c.official_shiur_number:"")+'</span><h2>'+esc(c.chunk_title)+'</h2><p class="muted">'+esc(c.chunk_summary??"")+'</p>'+c.warnings.map(w=>'<p class="warning">'+esc(w)+'</p>').join("")+doc(c.content_document)+'<div class="links" data-code="'+esc(c.chunk_code)+'"></div></article>').join("");
+ for(const div of document.querySelectorAll(".links")){const edges=data.links.filter(l=>l.from_chunk_code===div.dataset.code);for(const edge of edges){const b=document.createElement("button");b.textContent=edge.to_chunk_code.replace("HC2-","")+" · "+edge.strength;b.onclick=()=>choose(edge.to_chunk_code);div.append(b);}
+ for(const code of data.report.qaContextDependencies[div.dataset.code]??[]){const b=document.createElement("button");b.textContent="Earlier context: "+code.replace("HC2-","");b.onclick=()=>choose(code);div.append(b);}}
+}
+$("notes").onclick=()=>choose(data.chunks.find(c=>c.source_type==="notes").chunk_code);
+$("qa").onclick=()=>choose(data.chunks.find(c=>c.source_type==="qa").chunk_code);
+$("full").onclick=()=>{full=!full;render();};
+$("search").oninput=render;
+for(const [id,delta]of [["previous",-1],["next",1]])$(id).onclick=()=>{const rows=filtered(),index=rows.findIndex(c=>c.chunk_code===selected);if(rows[index+delta])choose(rows[index+delta].chunk_code);};
+$("checks").onclick=()=>{$("review").hidden=!$("review").hidden;};
+const r=data.report;
+$("review").innerHTML='<h2>Import checks</h2><p>Nothing is uploaded to Supabase. Official text, Q&A links and visuals require your approval.</p><p>44 unique codes; '+r.linkPairs+' reciprocal Notes/Q&A link pairs. Part 1 overlapping sections: '+r.part1Overlaps.length+'. Duplicate Part 1 codes: '+r.duplicatePart1Codes.length+'.</p><p>Source hashes: '+r.sourceFiles.map(f=>esc(f.name)+": "+(f.matches?"match":"MISMATCH")).join("; ")+'</p><p>Table images are rendered from original Word cells and embedded checkmark/X graphics; please check their layout.</p>'+[...r.errors,...r.warnings].map(w=>'<p class="warning">'+esc(w)+"</p>").join("");
+render();
+</script></body></html>

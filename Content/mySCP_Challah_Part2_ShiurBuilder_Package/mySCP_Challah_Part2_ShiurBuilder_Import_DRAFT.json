@@ -1,0 +1,1860 @@
+{
+  "manifest": {
+    "format_version": "1.0",
+    "package_type": "myscp_shiur_builder_content_import",
+    "status": "DRAFT_REVIEW_REQUIRED",
+    "zman": "Winter 5787",
+    "topic": "Hafrashas Challah",
+    "part": 2,
+    "language": "en",
+    "source_files": [
+      {
+        "name": "Notes for Hafrashas Challah - Part 2.docx",
+        "sha256": "d447870f6d37f166781d3475830d7e6bc5cfa4e208693dcf1c16029a80232361"
+      },
+      {
+        "name": "Q&A's for Hafrashas Challah - Part 2.docx",
+        "sha256": "3db8bc40d61ebcd460b37a405ef493ee4bdcbddcfcb2c7b062feb4813935fd5b"
+      }
+    ],
+    "notes_sections": [
+      "H",
+      "I",
+      "J",
+      "K",
+      "L"
+    ],
+    "pace_map": {
+      "H": 5,
+      "I": 5,
+      "J": 6,
+      "K": 6,
+      "L": 7
+    },
+    "id_policy": "match by chunk_code and existing content source ID; never guess Supabase record IDs",
+    "source_paragraph_numbering": "paragraph_range is 1-based python-docx paragraphs, NOT page numbers; exact text content_text is from DOCX, not a PDF paraphrase",
+    "assets_note": "Figures and charts must be preserved from DOCX, especially the grain compatibility matrix in H, the cloth illustration, freezer illustrations, and summary charts. A subset of embedded tables included; import requires visual QA.",
+    "notes_count": 31,
+    "qa_count": 13,
+    "links_count": 116,
+    "publication_policy": "Admin review required. Do not auto-publish or overwrite approved historical content."
+  },
+  "chunks": [
+    {
+      "chunk_code": "HC2-H1",
+      "source_type": "notes",
+      "section_key": "H",
+      "chunk_title": "Three ways grains can combine",
+      "paragraph_range": "1–9",
+      "paragraph_start_zero_based": 0,
+      "paragraph_end_zero_based": 8,
+      "difficulty": "Core",
+      "estimated_minutes": 6,
+      "official_shiur_number": 5,
+      "chunk_summary": "Three ways grains can combine",
+      "content_text": "Combining Flour from Different Grains\n\n\tRecently, it has become popular to bake bread using various types of flour. Sometimes, a single loaf is made using a mixture of flours from different grains, and the combined amount of flour totals 1.66 kg. At other times, two separate loaves are baked, each from a different grain, where each batch contains less than 1.66 kg, but together they total 1.66 kg. For example, you are hosting a Shabbos lunch and some guests only eat spelt flour, so you make 1 kg of spelt challah and 1 kg of regular flour challah. Can you combine them to be mafrish challah? Alternatively, what if you host a simcha and make 1.66 kg of spelt challah and 1.66 kg of regular challah – do you need to do hafrasha on each one, or can you place them next to one another and be mafrish once for both?\n\nFor the sake of clarity, it is important to note from the outset that the halacha regarding whether the five grains combine to require hafrashas challah varies depending on three distinct cases:\n\nDifferent types of flour are mixed together before water is added.\n\nTwo separate batches of dough are touching one another, but each is made from a different grain, and each contains less than 1.66 kg of flour.\n\nThere are two separate batches of dough, each is made from a different grain, and each contains 1.66 kg or more of flour.\n\nIn this section, we will discuss which grains can combine together to reach the required shiur for hafrashas challah in each of the above three scenarios. In the following two sections, we will discuss what needs to be done in order to actually combine them (for example, do they need to be near one another, do they need to be touching, and does it suffice to just cover them with a towel?)\n\nThe sugya of which flours or batches of dough combine with one another is lengthy and contains many disputes. Below, we will only discuss the source for the halacha found in the S”A. We will examine three mishnayos that appear to contradict each other regarding whether different grains combine. The way these mishnayos are reconciled will determine the halacha for each of the three scenarios mentioned above.",
+      "related_qa": [
+        "HC2-Q1",
+        "HC2-Q2",
+        "HC2-Q3"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-H2",
+      "source_type": "notes",
+      "section_key": "H",
+      "chunk_title": "Mishnayos, Yerushalmi and Tosafos",
+      "paragraph_range": "10–14",
+      "paragraph_start_zero_based": 9,
+      "paragraph_end_zero_based": 13,
+      "difficulty": "Advanced",
+      "estimated_minutes": 7,
+      "official_shiur_number": 5,
+      "chunk_summary": "Mishnayos, Yerushalmi and Tosafos",
+      "content_text": "The משנה חלה (פ״א-א) (40) teaches that all five grains can combine together to reach the shiur of hafrashas challah.\n\nThe משנה חלה (פ״ד-ב) delineates a very specific list of which types of grain can combine with one another to reach the minimum measurement required for hafrashas challah. (We will learn the specific pairings later, when we discuss the practical halachos.)\n\nThe משנה תרומות (פ״ב-ד, ו) teaches that one may only be mafrish terumah from one grain to another if the grains are not כלאים with one another, and the same applies to hafrashas challah. Therefore, if you have two batches of dough, you may only be mafrish from one to the other if the two batches are made from the same grain, from spelt to rye (and vice versa), or from barley to oats (and vice versa), since the משנה כלאים (פ״א-א) teaches that of the five grains, these are the only ones that are not כלאים with one another. \n\nHow do we reconcile all of these mishnayos?  The ירושלמי (חלה א-א) (57), as explained by the פני משה, reconciles the first two mishnayos by distinguishing between whether the grains were mixed in their flour form or were made into two separate batches of dough that are currently next to one another. The first Mishnah, which allows all five grains to combine, refers to a case where the flours were mixed before becoming dough (it can also refer to a case where each flour was made into dough separately but the doughs were then fully kneaded together; see ערה״ש (יא)). The second Mishnah, however, refers to a case where each type of flour was made into its own batch of dough, each containing less than the shiur challah, and you want to combine them to the shiur of challah merely by having the doughs touch. In this latter situation, only specific grains can combine with one another, as will be explained below.\n\nתוספות מנחות (ע:) (58) explains that the third Mishnah is discussing a case where each batch of dough contains enough flour to require hafrashas challah on its own. In such a case, one may only be mafrish from one for the other (i.e., take challah from one batch on behalf of the other) if the grains are not כלאים with one another. ",
+      "related_qa": [
+        "HC2-Q1",
+        "HC2-Q2",
+        "HC2-Q3"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-H3",
+      "source_type": "notes",
+      "section_key": "H",
+      "chunk_title": "Practical grain compatibility rules",
+      "paragraph_range": "15–19",
+      "paragraph_start_zero_based": 14,
+      "paragraph_end_zero_based": 18,
+      "difficulty": "Core",
+      "estimated_minutes": 7,
+      "official_shiur_number": 5,
+      "chunk_summary": "Practical grain compatibility rules",
+      "content_text": "To summarize, there are three different scenarios of combining grains, each of which has a different halachic guideline:\n\nGrains mixed in flour form (even if the flours are first made into dough separately and then kneaded together into one batch): All five types of flour combine to reach the shiur obligated in hafrashas challah. \n\nGrains made into separate batches of dough, each containing less than the shiur obligated in hafrashas challah: There is a specific list of which grains can combine with one another, as will be delineated below. \n\nGrains made into separate batches of dough, each containing a shiur: One may be mafrish from one batch for the other only if they are not כלאים with each other, such as when they are from the same type of grain, or from spelt for rye (and vice versa) or from barley to oats (and vice versa). \n\nThe S”A in סימן שכד-ב (59) passkins in accordance with all of the above guidelines. Concerning the middle case, where each batch contains less than the shiur challah, he writes that they may only combine in the following pairs: Wheat combines only with spelt, barley combines with everything except wheat, spelt combines with everything, rye combines with everything except wheat and oats, and oats combine with everything except wheat and rye. See this chart from סיכום הלכות (הלכות ארץ ישראל עמ׳ 162) (60) for a clear delineation:",
+      "related_qa": [
+        "HC2-Q1",
+        "HC2-Q2",
+        "HC2-Q3"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-H4",
+      "source_type": "notes",
+      "section_key": "H",
+      "chunk_title": "Five-grain compatibility chart and memory analogy",
+      "paragraph_range": "20–25",
+      "paragraph_start_zero_based": 19,
+      "paragraph_end_zero_based": 24,
+      "difficulty": "Practical",
+      "estimated_minutes": 5,
+      "official_shiur_number": 5,
+      "chunk_summary": "Five-grain compatibility chart and memory analogy",
+      "content_text": "A humorous way to remember the distinction between the different categories we learned above is to think of the pairing of grains as a shidduch. Each type of grain is comparable to a different type of personality, and the state/size of the grains (flour, small batch, and larger batch) represent their ages. Just as when a boy and girl are very young, they can match more easily, so too, when the grains are still in flour form, all types can match. A batch of kneaded dough with less than a shiur of challah is comparable to boys and girls that get a bit older. In this case, they are mature but not fully developed, so the pairing is harder. Likewise, not all grains in this stage can match. When the boys and girls are much older, it is extremely difficult to pair them up. So too, a batch of dough that contains a shiur of hafrashas challah only pairs with exact matches (their grain) or rare cases of spelt and rye or oats and barley.   \n\nOnce we know which types of grains can combine with one another, the next question, discussed in the following sections, is what needs to be done to actually cause them to combine. For example, we know that 1 kg of spelt and 1 kg of wheat can combine to require hafrashas challah, but what needs to be done to initiate that obligation? Is the fact that they are in the same room enough? Do they need to touch? Do you need to cover them together? The next section will focus on combining batches where each contains less than the shiur of challah, and the section after that will address how to combine batches when each one already has a full shiur for hafrashas challah.  ",
+      "related_qa": [
+        "HC2-Q2",
+        "HC2-Q3"
+      ],
+      "embedded_tables": [
+        [
+          [
+            "",
+            "Wheat",
+            "Barley",
+            "Spelt",
+            "Rye",
+            "Oats"
+          ],
+          [
+            "Wheat",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "Barley",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "Spelt",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "Rye",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "Oats",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        ]
+      ],
+      "asset_review_required": true,
+      "visual_asset_note": "The DOCX chart has graphical checkmarks/X that are not preserved in extracted table cell text. Verify against page 3 visual and attach chart image or render validated accessible table."
+    },
+    {
+      "chunk_code": "HC2-I1",
+      "source_type": "notes",
+      "section_key": "I",
+      "chunk_title": "Joining small batches: neshichah and basket",
+      "paragraph_range": "26–32",
+      "paragraph_start_zero_based": 25,
+      "paragraph_end_zero_based": 31,
+      "difficulty": "Core",
+      "estimated_minutes": 6,
+      "official_shiur_number": 5,
+      "chunk_summary": "Joining small batches: neshichah and basket",
+      "content_text": "Combining Two Batches of Dough Each with Less Than a Shiur Challah\n\nIn the previous section, we learned that two separate batches of dough, each made from a different type of grain and each containing less than the shiur challah, can be combined to reach the amount required for hafrashas challah, but only when the types of grain are of the specific pairings that may be joined together. In this section, we will discuss the different ways in which two such batches of dough, each containing less than the shiur challah, can join together. In the next section, we will discuss being mafrish from one batch of dough on the other when each already contains a shiur challah. \n\nIt should be noted that these halachos of combining batches of dough are much more common than one might expect because the batches can combine even without intent, and even after the bread has been baked. For example, imagine that you offered to bake challah for a family that just moved into the neighborhood. On Thursday night, you baked 1 kg of spelt challah, and then on Friday morning you decided to bake another 1 kg of wheat challah, just in case they don’t like spelt. Later that day, when you go to deliver the challah and place them all in a box, are you obligated to be mafrish challah? In essence, you have 2 kg of flour which can combine with one another together in one container. \n\nAlternatively, what is the halacha in the following case: You bake 1 kg of cookies, freeze them, and then, the following week, forgot that you had already baked cookies, baked another kg, and then placed both batches in the same drawer of the freezer. Are you now obligated to be mafrish challah? As usual, we will begin with the earliest sources and work our way down to the contemporary posskim. \n\nThe משנה חלה (פ״ב-ד) (61) teaches that two batches of dough, each containing less than the amount of flour required for hafrashas challah, do not combine to form the required amount, even if they touch one another. However, if the two batches touch one another and, upon being separated, a bit of dough from each remains attached to the other (known as נשיכה), the batches combine and require hafrashas challah. רבי אליעזר adds that even if the batches of dough were baked and only later placed into a basket, the basket joins them together, and they are obligated in hafrashas challah. \n\nWhat emerges from this Mishnah is that batches of dough can combine if they stick together or are placed in a box (even after they are baked). The next Mishnah we will learn teaches an important caveat to this halacha.",
+      "related_qa": [
+        "HC2-Q2",
+        "HC2-Q4",
+        "HC2-Q5"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-I2",
+      "source_type": "notes",
+      "section_key": "I",
+      "chunk_title": "Makpid and Shulchan Aruch framework",
+      "paragraph_range": "33–35",
+      "paragraph_start_zero_based": 32,
+      "paragraph_end_zero_based": 34,
+      "difficulty": "Core",
+      "estimated_minutes": 6,
+      "official_shiur_number": 5,
+      "chunk_summary": "Makpid and Shulchan Aruch framework",
+      "content_text": "The משנה חלה (פ״ד-א) (62) teaches that if two women are baking and their batches of dough touch one another, the doughs do not combine to require hafrashas challah. רב עובדיה מברטנורא explains that since they are particular (makpid) about the breads not mixing, they do not combine. He adds that we learn from this Mishnah that even if the women made one large batch of dough with the intent of later dividing it up, they do not combine to require hafrashas challah because here, too, they are particular about not ultimately sharing the bread. The מאירי (חלה פ״א-ה) explains that since the dough will eventually be divided, it is already viewed as divided, and since each portion will not contain  the amount required for hafrashas challah, the batch is exempt. \n\nThe Mishnah continues that if the two batches of dough belong to one woman and she does not mind that the batches touch one another (e.g., they are made from the same type of flour), they combine to require hafrashas challah. What emerges from this Mishnah is that even if two batches of dough stick to one another (or are placed in the same box), they only combine if the owner does not mind that they mix together. \n\nThe S”A in סימן שכה-א (63) passkins in accordance with the above mishnayos. He writes that two batches of dough, each containing less than the amount required for challah, that touch one another and stick together (נשיכה) can combine to require hafrashas challah, provided they are made from the same type of flour or from the types of grains that may be joined together (as discussed in the previous section). Additionally, placing the dough in a basket, even after it has been baked, combines the dough or bread together to the shiur of hafrashas challah, but placing them all on a table without a lip does not combine them. We will learn below that ideally, when the dough/bread are placed in a box, they should be touching one another, although נשיכה is not required.",
+      "related_qa": [
+        "HC2-Q2",
+        "HC2-Q4"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-I3",
+      "source_type": "notes",
+      "section_key": "I",
+      "chunk_title": "Cloth covering: Semak vs Maharil",
+      "paragraph_range": "36–37",
+      "paragraph_start_zero_based": 35,
+      "paragraph_end_zero_based": 36,
+      "difficulty": "Advanced",
+      "estimated_minutes": 6,
+      "official_shiur_number": 5,
+      "chunk_summary": "Cloth covering: Semak vs Maharil",
+      "content_text": "The S”A adds that, according to some opinions, if you cover all the batches of dough with a cloth, that is equivalent to placing them in a basket, and they combine to reach the shiur needed for hafrashas challah. The בית יוסף writes that this is the opinion of the סמ״ק (מצוה רמו-א), who passkins that merely covering the dough suffices to combine them. However, the ש״ך (ה) quotes the מהרי״ל who passkins that both batches of dough should be placed in the center of the cloth, and the corners of the cloth should be raised on top of the dough, thereby covering it on all sides. Only in this manner is the cloth considered equivalent to a box for the purpose of combining the dough/bread.\n\nLema’ase, the ערה״ש (תנז-ד) and Rav Ovadya in חזון עובדיה (פסח עמ׳ קעה-יא) passkin that covering the batches of dough suffices, and this is the simple understanding of the S”A. However, the פמ״ג (תנז משב״ז סק״א) and Rav Chaim Kanievsky in דרך אמונה (ביכורים פ״ו-טו ביאור הלכה ד״ה ואין התנור) passkin that the dough should be placed in the center of the cloth, with the corners of the cloth raised to cover the top, as the ש״ך explains. This is also the implication of the ביאור הלכה (תנז ד״ה הסל). The תבואת השדה (פ״ג-ג) mentions both sides but passkins that it is best to be machmir about this, although when necessary, merely covering the top also suffices to combine the dough and require hafrasha with a bracha. (This dispute will be very relevant when we discuss matzah, combining batches of dough, or combining loaves of bread below.) ",
+      "related_qa": [
+        "HC2-Q5",
+        "HC2-Q6"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": true,
+      "visual_asset_note": "Original Notes contain embedded supporting images/diagrams. Preserve them from DOCX when importing, or link to original document and mark image extraction for review."
+    },
+    {
+      "chunk_code": "HC2-I4",
+      "source_type": "notes",
+      "section_key": "I",
+      "chunk_title": "Three conditions to combine small batches",
+      "paragraph_range": "38–45",
+      "paragraph_start_zero_based": 37,
+      "paragraph_end_zero_based": 44,
+      "difficulty": "Core",
+      "estimated_minutes": 6,
+      "official_shiur_number": 5,
+      "chunk_summary": "Three conditions to combine small batches",
+      "content_text": "The S”A in סימן שכו-א (64) clarifies that the methods discussed above for combining batches of dough or bread (e.g., sticking them together, placing them in a basket, or covering them together) only apply when the owner does not mind if the batches are mixed together. If the owner is particular about keeping them separate, or if they belong to two people, who are presumed to be particular about keeping their batches separate, they do not combine to require hafrashas challah, even if they are stuck together.  For example, if someone makes one batch with higher-quality flour and another batch with lower-quality flour and does not want them mixed together, the two batches do not combine to require hafrashas challah. To summarize, there are three criteria that must be met in order to combine batches of dough or loaves of bread, each containing less than the shiur of challah, so they can together reach the required amount for hafrashas challah:\n\nThe types of grain used in each batch of dough or loaf must be compatible with one another, as explained in the previous section.\n\nThe dough or bread must be joined in one of the following ways: \n\nI.  Dough sticking together (נשיכה). \n\nII. Dough/bread placed in a basket.\n\nIII. Dough/bread covered in a cloth; some say that one must first place the dough in the middle of the cloth and then raise the corners of the cloth to cover it on all sides.\n\nThe owner must not mind that the dough or bread mixes. If he is particular that they not mix, or if the batches are owned by two people who most likely are particular about them mixing, the batches do not combine.  \n\nTo clarify, when we say in the cases above that the doughs combine, this means you are obligated to be mafrish challah. When we say that the doughs do not combine, this means you are forbidden to be mafrish challah with a bracha.",
+      "related_qa": [
+        "HC2-Q2",
+        "HC2-Q4",
+        "HC2-Q5"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-I5",
+      "source_type": "notes",
+      "section_key": "I",
+      "chunk_title": "Neighbor delivery and other examples",
+      "paragraph_range": "46–47",
+      "paragraph_start_zero_based": 45,
+      "paragraph_end_zero_based": 46,
+      "difficulty": "Practical",
+      "estimated_minutes": 5,
+      "official_shiur_number": 5,
+      "chunk_summary": "Neighbor delivery and other examples",
+      "content_text": "Let’s take the scenario mentioned above involving the new family that moved into the neighborhood as an example, where you bake 1 kg of spelt challah on Thursday night and 1 kg of wheat challah on Friday morning. If you place the two types of challah in a box, you are not obligated to be mafrish, and indeed would be forbidden to do so with a bracha, if you are particular that they do not mix with one another (which is most likely the case since you specifically made two separate batches). Similarly, let’s take a case where you make two batches of dough at home, each with one kg of flour, one with spelt and one with wheat. If the doughs rise and stick to one another, you are not obligated to be mafrish if you want to keep the loaves separate. However, if on Thursday night and Friday morning you made two separate batches, each containing 1 kg of wheat flour, and then place them together in a box, you are now obligated to be mafrish challah. Similarly, if the two batches of dough, one spelt and one wheat, rise and touch one another, and you do not mind that they touch because you intend to take the part that has mixed and make a spelt/wheat challah, you are obligated to be mafrish challah with a bracha.  \n\nContinuing with our humorous analogy above comparing the dough to shidduchim, in order to connect boys and girls that are slightly older and more mature, you first need to make sure that they are somewhat similar enough to be compatible. Likewise, flour already made into batches of dough less than a shiur challah must be somewhat compatible with one another (refer to the chart above). Then, to require hafrashas challah, you need the batches of dough to either stick together, be placed in the same box or be covered as one, similar to the boy and girl who must become close enough to each other to get married. Yet, that alone is not enough. If the owner still prefers that they remain separate, they do not join to create a shiur for hafrashas challah, similar to a boy and girl who date seriously but ultimately decide to go their separate ways.",
+      "related_qa": [
+        "HC2-Q4"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-J1",
+      "source_type": "notes",
+      "section_key": "J",
+      "chunk_title": "Combining two full-shiur batches in one room",
+      "paragraph_range": "48–52",
+      "paragraph_start_zero_based": 47,
+      "paragraph_end_zero_based": 51,
+      "difficulty": "Core",
+      "estimated_minutes": 6,
+      "official_shiur_number": 6,
+      "chunk_summary": "Combining two full-shiur batches in one room",
+      "content_text": "Combining Two Batches of Dough Each with a Shiur Challah\n\nIn this section, we will discuss the halacha of being mafrish from one batch of dough that contains a shiur challah to include another batch of dough that also has a shiur challah. We mentioned above that when each batch has a shiur challah, it is much harder to connect the two and be mafrish from one batch for the other (similar to older singles who are much harder to match). You can only be mafrish from one batch to the other if they are made with the same grain or if they are made from spelt and rye (and vice versa) or from barley and oats (and vice versa). In this section, we will discuss what you need to do to combine them once you have a compatible match. \n\nAs discussed in section H, when each batch does not have a shiur challah, there is a specific list of grains that can combine together with others to complete the shiur. In order for the combination to be effective, the batches need to be either sticking to one another, placed in the same box, or covered, and in addition, the owner must not mind if the batches combine. Regarding batches that contain a shiur challah, we will learn that these requirements are not needed.  \n\nIf each batch has at least the minimum shiur of challah, the S”A in סימן שכה-ב (65) passkins based on the משנה חלה (פ״א-ט) and the רא״ש that the batches of dough do not need to be touching or in a box, but they do need to be in front of you. The משנ״ב (תנז סק״ז) (66) explains that the definition of “in front of you” is that they are in the same house (which means the same room), in which case you may be mafrish from one to the other. However, he clarifies that the above applies only if the batches are directly on the counter. If they are in separate bowls, the bowls need to be placed close to one another in order to be mafrish from one to the next. ",
+      "related_qa": [
+        "HC2-Q3"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-J2",
+      "source_type": "notes",
+      "section_key": "J",
+      "chunk_title": "Rama, Shach and Taz on makpid",
+      "paragraph_range": "53–54",
+      "paragraph_start_zero_based": 52,
+      "paragraph_end_zero_based": 53,
+      "difficulty": "Advanced",
+      "estimated_minutes": 6,
+      "official_shiur_number": 6,
+      "chunk_summary": "Rama, Shach and Taz on makpid",
+      "content_text": "The Rama in סימן שכו-א (67) adds that when each batch contains a shiur of hafrashas challah, even if you are makpid not to mix them, you may still be mafrish from one to the next. The ש״ך (שכו-ג) writes that even if the two batches are not touching one another and you do not want them to mix, you may still be mafrish from one to the other, since each one has a shiur. The ט״ז (א) argues that if you do not want them to mix, you need נשיכה in order to be mafrish from one to the other, and the לבוש מרדכי (פי״ט-ד) passkins that it is best to be machmir and ensure that, at minimum, they are touching. \n\nContinuing with our humorous analogy, we can explain that when you have much older and more mature singles, where each one stands on his/her own and is set in his/her ways, it is very hard to get them to come together. Likewise, when you have two batches of dough, where each one already has a shiur challah, they only combine for the purposes of challah if they are from the same exact grain or in the rare cases of spelt and rye or barley and oats. However, once the match is finally compatible, the couple should get married, even if they are not perfectly aligned. Similarly, the dough combines together even if the two batches are not sticking to one another, not placed in the same box, and not even covered together. However, the ט״ז writes that in this latter case, if the owner does not want the doughs to mix, they must at least be touching so there is some sort of connection. This would be parallel to singles who do not want to mingle because of their differences; in that case, they need to have at least some sort of connection between them before they can come together (Those who are single or related to older singles should not take any of this personally or seriously; it is just an analogy to help us understand and remember the sugya better.) ",
+      "related_qa": [
+        "HC2-Q3"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-J3",
+      "source_type": "notes",
+      "section_key": "J",
+      "chunk_title": "Comparison chart and practical cases",
+      "paragraph_range": "55–57",
+      "paragraph_start_zero_based": 54,
+      "paragraph_end_zero_based": 56,
+      "difficulty": "Practical",
+      "estimated_minutes": 6,
+      "official_shiur_number": 6,
+      "chunk_summary": "Comparison chart and practical cases",
+      "content_text": "Below is a chart outlining the differences between combining two batches, neither of which contains a shiur challah but together they do, and combining two batches that each contains a shiur challah. \n\n\tApplying what we have learned in the last few sections to some common scenarios, if you make 1 kg of wheat flour and 1 kg of spelt flour, you may combine them together to reach the shiur challah by either sticking, placing them in a box, or covering them together, assuming you do not mind if they mix. In such a situation, you should be mafrish with a bracha. However, if you make 1.66 kg of wheat flour and 1.66 kg of spelt flour, you may not be mafrish from one batch to the other even if they are in the same box, sticking together, covered together and you do not mind that they mix. Rather, you should recite the bracha once for both batches and be mafrish from each batch separately. On the other hand, if you have two batches each with 1.66 kg of wheat flour, you may be mafrish from one batch on the other (since they are from the same grain), as long as they are uncovered and in the same room, even if one is whole wheat and the other is regular flour, and even if you do not want them to mix. However, if you do not want them to mix, it is best to have them touch one another. Similarly, if they are in separate bowls, even if you do not mind that they touch, you should place the bowls next to one another.",
+      "related_qa": [
+        "HC2-Q3"
+      ],
+      "embedded_tables": [
+        [
+          [
+            "",
+            "Two batches that combine to achieve a shiur challah",
+            "Two batches each with a shiur challah"
+          ],
+          [
+            "Grain",
+            "Only pairing of grains mentioned in section H combine",
+            "Each grain can combine with itself. Additionally, may be mafrish from spelt and rye (and vice versa) and from barley to oats (and vice versa)."
+          ],
+          [
+            "Physical contact",
+            "Batches must stick together (נשיכה), be placed in the same box (and preferably touch) or be covered as one.",
+            "Not needed if the batches are uncovered and in same room, but if in separate containers, they need to be close to one another."
+          ],
+          [
+            "Makpid not to mix",
+            "Cannot separate from one to the other",
+            "Can separate from one to the other. Rama/ש״ך – don’t even need to touch. ט״ז – should touch."
+          ]
+        ]
+      ],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-K1",
+      "source_type": "notes",
+      "section_key": "K",
+      "chunk_title": "Matzah: post-baking joining and touching",
+      "paragraph_range": "58–65",
+      "paragraph_start_zero_based": 57,
+      "paragraph_end_zero_based": 64,
+      "difficulty": "Core",
+      "estimated_minutes": 7,
+      "official_shiur_number": 6,
+      "chunk_summary": "Matzah: post-baking joining and touching",
+      "content_text": "Practical Applications – Joining Dough/Bread  \n\nIn this section, we will apply what we learned above to common practical scenarios, as well as learn additional details pertaining to the above halachos. We will specifically discuss the case of joining together two batches of dough, each of which has less than a shiur challah.\n\nCombining one type of Matzah\n\nThe S”A in או״ח סימן תנו-א passkins that when baking matzah, one should not prepare a large batch of dough that would be obligated in hafrashas challah, because the extended time required for kneading, dividing and baking could cause the dough to become chametz in the process. Therefore, the S”A in או״ח סימן תנז-א (66) passkins that after the dough has been baked into matzah, you should place all the matzahs together in a box so they join into a single unit, thereby creating an obligation of hafrashas challah, and only then be mafrish. \n\nThe משנ״ב (סק״ז) (66) quoted above passkins that when the matzahs are added to the box, they should be touching one another. The שעה״צ (ט) explains that although there is a dispute whether dough (or matzah) needs to touch when placed inside a container, we are machmir that it should touch. \n\nRav Chaim Kanievsky in דרך אמונה (ביכורים פ״ו ציון הלכה סקש״א) (68) passkins, citing his father-in-law, Rav Elyashiv, that since there are opinions who hold that two batches in a box combine even if they are not touching, if you accidentally placed two batches of dough in a box, even if they are not touching one another, you should still be mafrish, but without a bracha (as long as you do not mind if they were to mix). \n\nToday, most matzah factories sell boxes weighing 1 kg (or 2.2 lbs.), which is less than the required amount for hafrashas challah. If you are part of a chabura that bakes matzah and bought a few boxes of matzah from which challah was not taken, what is the best way to combine the matzahs in the boxes in order to properly perform hafrashas challah with a bracha? As mentioned, even if you were to place a few boxes of matzah in a bigger box, open the boxes and have the boxes touching, you would only be obligated in hafrashas challah without a bracha, as Rav Chaim Kanievsky passkined above (based on the משנ״ב). What is the proper way of combining them in order to require a bracha?",
+      "related_qa": [
+        "HC2-Q6"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-K2",
+      "source_type": "notes",
+      "section_key": "K",
+      "chunk_title": "Three methods to combine matzah boxes",
+      "paragraph_range": "66–70",
+      "paragraph_start_zero_based": 65,
+      "paragraph_end_zero_based": 69,
+      "difficulty": "Practical",
+      "estimated_minutes": 8,
+      "official_shiur_number": 6,
+      "chunk_summary": "Three methods to combine matzah boxes",
+      "content_text": "There are three possible solutions: \n\n1) The easiest halachic way to combine all the matzos and require hafrasha with a bracha (but which is also the most burdensome and risks breaking the matzah) is to remove all the matzahs from their boxes and place them in one larger box. Once they are all in one box and touching one another, you may be mafrish with a bracha. However, when doing so, you must be careful that not even a single matzah extends above the walls of the box. This is based on the Rama (63), who passkins that when combining batches of dough or loaves of bread in a box, they should all be at least partially within the airspace of the box. However, if one batch or loaf is completely above the rim of the box, it does not join with the others.\n\n2) The common practice that is often done, is opening all the boxes on a table and covering them with a tablecloth or towel. As mentioned above, Rav Ovadya and the ערה״ש passkin that just covering the open boxes with a cloth combines them to require a hafrasha with a bracha, and this is the simple reading of the S\"A as well. However, some say it is best to avoid this. As discussed earlier, the פמ״ג, ביאור הלכה, Rav Chaim Kanievsky in דרך אמונה (ביכורים פ״ו-טז באור הלכה ד״ה ואין התנור) and the מבית לוי (ח״ה-עמ׳ לח) (69) passkin that when the S”A allows combining batches of dough/matzah (where each batch contains less than the shiur of hafrashas challah) by covering them with a cloth, his intention was that the dough/matzah is placed inside the cloth and the corners of the cloth are raised to cover the dough/matzah on all sides and on top. Therefore, even if you place all the matzah boxes on a table and cover them, or even take them all out, place them on the table, and cover them with a cloth, they do not combine to require hafrasha with a bracha (though as mentioned above in Section I, the custom seems to be to perform hafrasha with a bracha even when just covering).\n\n3) Rav Wosner in מבית לוי (ח״ה-עמ׳ לז) (70) passkins that if you place two open boxes of matzah next to one another inside a larger box (or cloth), and both open boxes sit entirely within the airspace of the larger box, they can join together if you place a single matzah across both boxes. This middle matzah touches and rests on both piles of matzah in each box, thereby connecting the two piles through contact.\n\nTo summarize, there are three options for combining the matzah in different boxes to require hafrashas challah with a bracha (if you are keeping all the boxes, the matzahs did not have challah separated and were never placed in a basket): 1) Remove all the matzahs from the boxes and place them in one large box. 2) The common practice (based on the language of the S”A) is to open the boxes, cover them with a cloth, and be mafrish with a bracha. 3) Place the boxes in a larger box and then place a matzah in between both open boxes so the matzah touches both piles of matzah in each box and combines them. (If the boxes are in a larger box but the matzahs themselves are not actually touching one another, you should be mafrish without a bracha). ",
+      "related_qa": [
+        "HC2-Q6"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-K3",
+      "source_type": "notes",
+      "section_key": "K",
+      "chunk_title": "Mixed-flour and separate-batch examples",
+      "paragraph_range": "71–78",
+      "paragraph_start_zero_based": 70,
+      "paragraph_end_zero_based": 77,
+      "difficulty": "Practical",
+      "estimated_minutes": 7,
+      "official_shiur_number": 6,
+      "chunk_summary": "Mixed-flour and separate-batch examples",
+      "content_text": "Combining multiple types of flour \n\nBelow we will apply what we have learned in the past few sections to some practical and common scenarios.\n\n1 kg of whole wheat matzah or dough and 1 kg of regular matzah or dough that you do not want to mix: Even if they were placed in the same box and are touching, and even though they are from the same grain, they do not combine because you do not want them to mix. \n\n1 kg of shmurah matzah and one 1 kg of non-shmurah matzah: Since you do not want them to mix, even if they are in the same box and are made from the same grain, they do not combine to require hafrasha (see ישועת יעקב (שכו-סק״א)).\n\n1 kg of regular wheat matzah or dough and 1 kg of regular wheat matzah or dough: They may combine, as explained above – by following the custom to open and then cover the boxes with a cloth. As noted, some require placing the boxes in a larger box and then placing a matzah in between the two open boxes, so that the matzos in each box are connected through the middle matzah.\n\n1.66 kg of whole wheat matzah or dough and 1.66 kg of regular flour matzah or dough: May be mafrish from one to the other if they are in the same room, even if they are not touching and even if you do not want them to mix. However, if they are in separate containers, the containers should touch, and if you do not want them to mix, the ט״ז passkins that they need to touch.\n\n1 kg of spelt matzah or dough and 1 kg of wheat matzah or dough: if they are in the same box, touching, and you do not mind that they mix, they may combine because these grains can mix to require hafrasha. However, usually people do not want to mix spelt and wheat flour.\n\n1.66 kg of spelt matzah or dough and 1.66 kg of wheat matzah or dough: you may not be mafrish from one batch to the other because these grains do not combine for this purpose when each has a shiur challah. ",
+      "related_qa": [
+        "HC2-Q2",
+        "HC2-Q3",
+        "HC2-Q6"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-K4",
+      "source_type": "notes",
+      "section_key": "K",
+      "chunk_title": "Do freezers and freezer drawers combine challah?",
+      "paragraph_range": "79–84",
+      "paragraph_start_zero_based": 78,
+      "paragraph_end_zero_based": 83,
+      "difficulty": "Practical",
+      "estimated_minutes": 7,
+      "official_shiur_number": 6,
+      "chunk_summary": "Do freezers and freezer drawers combine challah?",
+      "content_text": "Freezer\n\n\tWhat is the halacha if you bake multiple batches of bread, each having less than the shiur of challah, and place them all in the freezer? Do they combine to require hafrasha? For example, in a few weeks you are hosting Sheva Brachos, and in order to be prepared, you bake 1 kg of bread every Friday for the three weeks beforehand and then freeze it. Assuming the loaves of bread are all made from the same flour and you are not makpid that they shouldn’t mix, do they become obligated in challah once they are placed in the freezer (i.e., is the freezer considered a box)? \n\nEven if they do not become obligated in hafrashas challah, what happens if, on the morning of the Sheva Brachos, you remove them from the freezer and place them in a plastic bag? Do they become obligated at that time? What is the halacha if each loaf is wrapped in aluminum foil, such that the actual challahs are not touching one another, and then they are all placed in a box? In such a case, are you obligated to be mafrish with a bracha? Lastly, do we view a car as a box that can combine the batches? In the next subsections, we will answer each of these questions.\n\n\tRegarding a freezer, RSZA in שמירת שבת כהלכתה (פמ״ב סקל״ט) (71) passkins that a freezer might not be considered a kli that combines the batches because it is used only for storage and not to combine. Additionally, it may not be considered a kli because it is connected to the outlet and is stationary. However, he concludes that it is best to be mafrish without a bracha. \n\nIn הליכות שלמה (פורים יט-יט), RSZA is quoted as saying that lema’ase, it is best to be machmir and mafrish without a bracha, but it is not obligatory. Ha’Gaon Rav Neventzal shlit”a in מציון תצא תורה (עמ׳ קכג) (72) also passkins that when placing baked items in different compartments of a fridge or freezer, they do not combine to require hafrasha. Therefore, if you make 1 kg of cookies or challah one week and the next week make another kg of cookies or challah and place them in the freezer, Rav Neventzal passkins that you do not need to be mafrish. \n\n\tIt seems that RSZA was referring to the type of freezer commonly found above a refrigerator, which consists of a single, large compartment (see image to the right). However, today many freezers (especially the stand-alone ones) have individual removable drawers (see image to the left), and the משנת אלחנן (שו״ת א-יח) passkins that even if a freezer is not considered a kli, these drawers are certainly considered a kli that combine the bread/cookies to require hafrasha (assuming they can fit the shiur needed for hafrashas challah). This also seems to be the opinion of Rav Neventzal, who specifically discussed placing the baked goods in different compartments of the fridge/freezer when ruling that they do not combine.",
+      "related_qa": [
+        "HC2-Q7"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": true,
+      "visual_asset_note": "Original Notes contain embedded supporting images/diagrams. Preserve them from DOCX when importing, or link to original document and mark image extraction for review."
+    },
+    {
+      "chunk_code": "HC2-K5",
+      "source_type": "notes",
+      "section_key": "K",
+      "chunk_title": "Plastic bags and joining after baking",
+      "paragraph_range": "85–88",
+      "paragraph_start_zero_based": 84,
+      "paragraph_end_zero_based": 87,
+      "difficulty": "Practical",
+      "estimated_minutes": 5,
+      "official_shiur_number": 6,
+      "chunk_summary": "Plastic bags and joining after baking",
+      "content_text": "Plastic bag\n\nAssuming we hold like RSZA and Rav Neventzal that a freezer does not combine its contents to require hafrasha, what is the halacha if when delivering the challah you place them in a plastic bag? Does the bag combine the challahs to require hafrasha? There are two questions that need to be answered: 1) Does placing two batches in a box, each with less than a shiur challah, well after they were baked, still combine them to require hafrasha? In other words, if you baked 1 kg last week and placed it in the freezer and then baked another kg this week and froze it, but only combined both in the following week, will they be obligated in hafrasha? 2) Is a plastic bag, which is flimsy and not mekabel tumah, considered a kli that can combine them?\n\n Regarding the first question, the חינוך (שפה) (73) passkins that combining bread in a box only works right after the bread is removed from the oven, as is implied from the משנה חלה (61) above which teaches ״הרודה ונותן לסל״, “One who removes the bread (from the oven) and (immediately) places it in the basket.” However, the מנחת חינוך argues that there is no source for such a limitation, and they can be joined in a box to require hafrashas challah even well after the challah/cookies are baked. The לבוש מרדכי (יח-ד) and כף החיים (תנז-כג), among others, passkin like the מנחת חינוך that even some time after baking, a box or basket can combine two batches.\n\nRegarding the second question, if you take the challahs out of the freezer and place them in a plastic bag, the דרך אמונה (ביכורים פ״ו סקקל״ד) (74) passkins that it is considered a kli (even if it is not mekabel tumah), and it would create the obligation of hafrashas challah.",
+      "related_qa": [
+        "HC2-Q8"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-K6",
+      "source_type": "notes",
+      "section_key": "K",
+      "chunk_title": "Individually wrapped challahs inside a box",
+      "paragraph_range": "89–91",
+      "paragraph_start_zero_based": 88,
+      "paragraph_end_zero_based": 90,
+      "difficulty": "Practical",
+      "estimated_minutes": 4,
+      "official_shiur_number": 6,
+      "chunk_summary": "Individually wrapped challahs inside a box",
+      "content_text": "Individually wrapped challah in a box\n\n\tWe mentioned above that placing two batches of dough or bread in a box, each with 1 kg of flour, combines them to require hafrashas challah (if one does not mind that they mix), but the bracha is recited only if the two breads are touching one another. What is the halacha if each challah is individually wrapped in foil or plastic wrap and then placed in a box or plastic bag? Hafrashas challah is certainly required, but do they combine to require hafrasha with a bracha? \n\n \tThe דרך אמונה (ביכורים פ״ו באור הלכה ד״ה ואין) (75) quotes from Rav Elyashiv that if the loaves of bread are individually wrapped in plastic or paper (and presumably aluminum foil), they are batel to the bread and are considered to be touching one another.",
+      "related_qa": [
+        "HC2-Q8"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-K7",
+      "source_type": "notes",
+      "section_key": "K",
+      "chunk_title": "Does a car or trunk count as a kli?",
+      "paragraph_range": "92–93",
+      "paragraph_start_zero_based": 91,
+      "paragraph_end_zero_based": 92,
+      "difficulty": "Practical",
+      "estimated_minutes": 3,
+      "official_shiur_number": 6,
+      "chunk_summary": "Does a car or trunk count as a kli?",
+      "content_text": "Car\n\n\tThe אהל יעקב (שכה-יד) (76) passkins that if you place loaves of bread or cookies, each originally made from 1 kg of flour, into a car, and the total amount now exceeds 2 kg, the car does not function as a “box” that can combine them for hafrashas challah. A car is not considered a valid container for combining the dough because it is larger than 40 סאה (which removes it from the category of a kli and gives it the halachic status of something attached to the ground). Even if the challahs are placed in the trunk, it would also not require hafrasha, because the trunk is part of the car (see משנה כלים פי״ח-ב).",
+      "related_qa": [
+        "HC2-Q9"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-K8",
+      "source_type": "notes",
+      "section_key": "K",
+      "chunk_title": "Makpid: different doughs, toppings and braiding",
+      "paragraph_range": "94–97",
+      "paragraph_start_zero_based": 93,
+      "paragraph_end_zero_based": 96,
+      "difficulty": "Advanced",
+      "estimated_minutes": 7,
+      "official_shiur_number": 6,
+      "chunk_summary": "Makpid: different doughs, toppings and braiding",
+      "content_text": "Makpid\t\n\n\tWe learned above that if you are makpid that the batches of dough (each less than a shiur challah) do not mix, they do not combine to require hafrasha. What is the definition of makpid? The חלת לחם (ס״ה סק״ו) passkins that if you are particular about the breads/doughs mixing with one another, even if you do not mind that they touch, they do not combine to require hafrasha. This is evident from the Rama (67), who passkins that if one bread/dough has כרכום in it and the other does not, they do not combine. Therefore, if you are making two different types of cakes each with 1 kg of flour, the cakes do not combine (see מלוא העומר לקט העומר (פ״ו סקכ״ט)). Similarly, if you are making a batch of whole wheat and regular flour, they do not combine since you are makpid to keep them separate.\n\n\tToday, it has become somewhat common to make a batch of whole wheat dough and a batch of regular flour and braid the challah with alternating strands of dough, where a 6-strand-challah will have 3 strands of whole wheat and 3 of regular wheat flour. Do the whole wheat and regular wheat combine? On the one hand, you want to keep them separate, but on the other hand they are being made in the same loaf of bread. The לבוש מרדכי (פי״ז הע׳ י׳) (77) passkins that they do combine since you ultimately want them to be together, combined in a way where you alternate between whole wheat and regular flour in each challah. However, it is worth remembering that when each has less than a shiur challah, the batches combine only if they are compatible, as shown in the chart (60) above.\n\nWhat is the halacha if the batch of dough is the same, but the toppings are different? For example, you collect three challahs from three neighbors to give to the family that just moved in, but each challah has different toppings and is less than a shiur challah. Do they combine to require hafrasha? The הפרשת חלה כהלכתה (פ״ה הע׳ 158) suggests that they do combine since the difference is only on the outside. The אהל יעקב (שכו סק״א) passkins similarly, citing the לקט העומר (פ״ו הע׳ כט), that as long as the ingredients are not mixed into the dough, they can combine. However, if one is extremely makpid about the topping (e.g., one is allergic to sesame seeds) and would not want the different loaves touching, that would certainly be considered makpid. ",
+      "related_qa": [
+        "HC2-Q4",
+        "HC2-Q8"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-L1",
+      "source_type": "notes",
+      "section_key": "L",
+      "chunk_title": "Splitting dough: Mishnah, Meiri and S A",
+      "paragraph_range": "99–104",
+      "paragraph_start_zero_based": 98,
+      "paragraph_end_zero_based": 103,
+      "difficulty": "Core",
+      "estimated_minutes": 7,
+      "official_shiur_number": 7,
+      "chunk_summary": "Splitting dough: Mishnah, Meiri and S A",
+      "content_text": "Splitting the Dough\n\n\tIn this section, we will discuss whether you are obligated to be mafrish challah when making a batch of dough with the intention of dividing it into smaller portions. For example, a teacher in a school may make a large batch of dough to demonstrate how challah is separated and then divide the dough among the students so that each can bake it at home. Is hafrashas challah obligatory in this case? Similarly, communal challah bakes have become increasingly popular, with women joining together for song and tefillah, together with performing the mitzvah of hafrashas challah. The issue is that each woman often receives only 1 kg of flour, which is much less than the amount required to be mafrish challa with a bracha. Can two women combine their dough so that, together, they have at least the minimum amount of 1.66 kg, and separate challah with a bracha, even though they intend to divide the dough back into the original portions afterward, to distribute between them? Furthermore, what is the halacha if a woman makes dough using 2 kg of flour with the intent to divide it so that 1 kg is used for challah and the other kg is for babka? Is she obligated to be mafrish in such a case? We will answer all these questions below by learning the earliest sources in the Mishnah and working our way down to the modern-day posskim.\n\n\tTo properly understand this sugya, it is best to temporarily set aside any preconceived notions you might have about the halachos of hafrashas challah. Rather, you should attempt to learn the sources and material below as though you were learning about the topic for the first time. \n\nThe משנה חלה (פ״א-ז) (78) teaches that a baker, who generally makes a large batch of dough in order to divide into smaller portions and sell it, is obligated to be mafrish challah, since he might not sell everything and may be left with a shiur challah which he might use to make bread for himself. However, the Mishnah continues, if two women each give a baker less than a shiur of challah (e.g., 1 kg of flour each), and he combines them together into one batch of dough with the intention of later dividing it and returning 1 kg of dough to each woman, they are not obligated to be mafrish challah (see also משנה חלה (62) above). The מאירי (חלה פ״א-ה) (79) explains that although the dough contains a shiur challah at the time it is kneaded, since it will eventually be divided, it is already considered divided now into portions that do not contain the required amount for hafrashas challah.\n\n\tThe S”A in סימן שכו-ב (80), quoting the language of the רמב״ם (ביכורים פ״ו-יט), passkins based on the above Mishnah that a baker is obligated to be mafrish challah, while an individual who makes a batch of dough containing a shiur challah with the intention to split it into smaller portions while it is still dough is not obligated to be mafrish challah.,",
+      "related_qa": [
+        "HC2-Q10",
+        "HC2-Q13"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-L2",
+      "source_type": "notes",
+      "section_key": "L",
+      "chunk_title": "Why does ordinary challah baking require hafrasha?",
+      "paragraph_range": "105–108",
+      "paragraph_start_zero_based": 104,
+      "paragraph_end_zero_based": 107,
+      "difficulty": "Core",
+      "estimated_minutes": 6,
+      "official_shiur_number": 7,
+      "chunk_summary": "Why does ordinary challah baking require hafrasha?",
+      "content_text": "The ט״ז (ב) and the ש״ך (ה) infer from the S”A that if the dough will be divided only after it is baked, one is required to be mafrish. The לבוש מרדכי (פ״כ סק״ד) (81) explains that dough intended to be divided is exempt from hafrasha because of the principle that “anything that will be divided is already viewed as divided.” However, this principle applies only when dividing the dough is the next step in the process. If the dough must first be baked and will be divided only afterward, it is not considered divided at the time of kneading. \n\n\tIt is important to reiterate the precise meaning of the S”A’s ruling. The S”A writes that if one makes a large batch of dough and plans to divide it into smaller batches before it is baked, the dough is exempt from hafrashas challah. But if one makes a single large loaf from the entire batch (such as the ones occasionally served at weddings) with intention to divide it after it is baked, one is still obligated to be mafrish. \n\nWhat emerges from the simple reading of the S”A is that if you intend to divide your dough into smaller loaves before baking, you are not obligated to be mafrish challah. But if this understanding is correct, how can any woman who does not bake a single loaf of 1.66 kg ever recite a bracha on hafrashas challah? In just about all instances, women divide the large batch of dough into smaller portions making medium-sized challah. Yet, according to the S”A, since the dough is destined to be divided before baking, it should not require hafrasha at all! \n\nThere are several possible answers in the acharonim to reconcile the S”A with the widespread practice to be mafrish challah from a large batch that is later divided into smaller loaves before baking. We will mention four of the answers – three quoted in the פת״ש (שכו-ב) (82) and one from the חזון איש – each of which has practical ramifications for how we are mafrish challah today. ",
+      "related_qa": [
+        "HC2-Q10",
+        "HC2-Q11",
+        "HC2-Q12"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-L3",
+      "source_type": "notes",
+      "section_key": "L",
+      "chunk_title": "Four approaches: Levush, Maadanei Melech, Beis Ephraim, Chazon Ish",
+      "paragraph_range": "109–112",
+      "paragraph_start_zero_based": 108,
+      "paragraph_end_zero_based": 111,
+      "difficulty": "Advanced",
+      "estimated_minutes": 9,
+      "official_shiur_number": 7,
+      "chunk_summary": "Four approaches: Levush, Maadanei Melech, Beis Ephraim, Chazon Ish",
+      "content_text": "לבוש and גר״א (ז) – The exemption from hafrashas challah when dividing a batch into smaller portions applies only if the woman plans to give some of the dough to others, but if she intends to keep the entire batch for herself, she is obligated to be mafrish. The שו״ת ארץ צבי ח״א-מט understands that even if the woman bakes the bread and then gives it out to others, if she already planned to do so while kneading the dough, there is no obligation to be mafrish. According to this understanding, one who bakes exactly a shiur challah for herself and her neighbor should not be mafrish. \n\nמעדני מלך – The exemption from hafrashas challah when dividing a batch into separate portions of dough applies not only when the dough will be given away (as in the first answer), but even when she keeps the entire batch for herself and plans on baking the dough at two different times. According to this answer, both requirements are necessary for the obligation to take effect: 1) She bakes the bread for her own household, 2) She bakes them all at once.\n\nבית אפרים – The exemption from hafrashas challah applies only if the woman does not plan on placing the challahs in one container after the loaves are baked, because in that case the separation of the dough is permanent. However, if she plans to place them in one container after they are baked, and at that point she does not mind the loaves touching or mixing with one another, then they are obligated in hafrashas challah, even if they will later be distributed among several people, since the initial separation of the dough was only temporary. \n\nחזון איש (יו״ד קצח) (83) – The exemption from hafrashas challah applies only if the owner does not want the different smaller batches to touch/mix. But if the owner does not mind if they touch/mix, even if they are ultimately given to different people, you are obligated to be mafrish because they are considered one batch. Therefore, if a woman divides a batch of dough in half, making one part into challah and the other into babka, she is exempt from hafrashas challah since she does not want the portions to touch/mix. However, if she makes challah for multiple people and the recipients do not mind which challah they receive, she is obligated to be mafrish.",
+      "related_qa": [
+        "HC2-Q10",
+        "HC2-Q11",
+        "HC2-Q12",
+        "HC2-Q13"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-L4",
+      "source_type": "notes",
+      "section_key": "L",
+      "chunk_title": "Comparing the four views: freeze half or bake cake",
+      "paragraph_range": "113–115",
+      "paragraph_start_zero_based": 112,
+      "paragraph_end_zero_based": 114,
+      "difficulty": "Advanced",
+      "estimated_minutes": 6,
+      "official_shiur_number": 7,
+      "chunk_summary": "Comparing the four views: freeze half or bake cake",
+      "content_text": "To better understand the opinions above and the differences between them, we will first apply them to several practical cases and see how each view affects the obligation of hafrashas challah in each case. After that, we will discuss how we passkin lema’ase. \n\nI. Making dough and freezing half – According to answer #1, you must be mafrish with a bracha since you made the entire batch to use yourself. According to answer #2, you are exempt from hafrasha since you are not baking it all at once. According to answer #3, you are exempt from hafrasha since the two batches will never be combined in a single box after baking (the first batch will be eaten before the second is baked). According to answer #4, you must be mafrish with a bracha, since you do not mind if the challahs would theoretically touch/mix with one another.\n\nII. Dividing the dough, half for challah and half for cake – According to answer #1, you are obligated to be mafrish with a bracha since you intend to use all of the dough yourself. According to answer #2 as well, you are obligated to be mafrish with a bracha since it is all baked at once. According to answer #3, you are exempt from hafrasha because even if the challahs and cake are placed together in a box after they are baked, you are makpid that they remain separate. According to answer #4 as well, you are exempt from hafrasha since you do not want the two types combined.",
+      "related_qa": [
+        "HC2-Q11",
+        "HC2-Q12"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-L5",
+      "source_type": "notes",
+      "section_key": "L",
+      "chunk_title": "Giving challah away versus freezing baked challah",
+      "paragraph_range": "116–119",
+      "paragraph_start_zero_based": 115,
+      "paragraph_end_zero_based": 118,
+      "difficulty": "Advanced",
+      "estimated_minutes": 8,
+      "official_shiur_number": 7,
+      "chunk_summary": "Giving challah away versus freezing baked challah",
+      "content_text": "III. Baking challah to give to friends and family - According to answer #1, you are exempt from hafrasha since you intend to distribute them to several other people. (However, we will learn below that some understand this answer as exempting hafrasha only when the dough is divided and given out while it is still dough, but if the dough is divided, baked, and then distributed, the גר״א and לבוש would agree that you are obligated to be mafrish. According to this understanding, one who bakes challah with the intention to give some to others must be mafrish with a bracha.) According to answer #2, you are exempt from hafrasha because the obligation applies only if all of the dough will be used by one household and it is all baked at once. (Here, too, some posskim hold that if the bread is divided after it is baked, you are obligated to be mafrish, and since it is all baked at once, you should be mafrish.) According to answer #3, you must be mafrish with a bracha if you plan to place the challahs together in a box after baking. According to answer #4, you must be mafrish with a bracha if the recipients do not mind whether the challahs touch/mix. (However, if you are particular that any of them receive a specific challah, you are exempt from hafrashas challah since you do not want them to touch/mix.)\n\nIV. Baking all the dough at once and freezing half the challahs - According to answer #1, you must be mafrish with a bracha since you intend to use them all. According to answer #2, you must be mafrish with a bracha because you plan to use the entire batch and it is baked at once. According to answer #3 as well, you must be mafrish with a bracha if all the challahs will be placed in the same basket after baking. In fact, the צל\"ח (ברכות לז: ד״ה ונלע״ד) (84) writes that even if they are all placed on the same table, that is equivalent to placing them in the same box. He quotes the ט״ז, who mentions a custom to place all the baked challahs on the table on erev Shabbos in honor of Shabbos. The צל״ח explains that this is not done only to honor Shabbos, but also to combine all the challahs together after baking, similar to placing them in a box (i.e., answer #3). He explains further that although the S”A passkins that a table without lips cannot combine challahs, this ruling is a safek, and since some hold that it does combine them, we rely on those opinions to fulfill this criterion. According to answer #4, you must be mafrish with a bracha since you do not mind if the loaves touch/mix. \n\n\tHow do we passkin lema’ase about all this? Which of the 4 answers do we follow? The לקט העומר (פ״ז הע׳ ט) (85) writes that whenever there is a dispute, hafrashas challah should be performed without a bracha (see also אהל יעקב שכו-ח). Therefore, in all of the above cases, challah should be separated, but a bracha is recited only in the final scenario, where all of the dough is baked together and some of the challahs are then frozen for the following week. In that case, all opinions agree that there is a requirement of hafrashas challah. \n\nHowever, as we will see, not all posskim require that all four opinions agree in order for a bracha to be recited. Some rely primarily on one of the four explanations, and according to that explanation, a bracha may be recited in certain cases even if the other explanations would not warrant doing so. Below, we will revisit each of the cases discussed above and examine how the acharonim passkin lema’aseh. ",
+      "related_qa": [
+        "HC2-Q10"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-L6",
+      "source_type": "notes",
+      "section_key": "L",
+      "chunk_title": "Practical rulings and bracha disagreements",
+      "paragraph_range": "120–126",
+      "paragraph_start_zero_based": 119,
+      "paragraph_end_zero_based": 125,
+      "difficulty": "Core",
+      "estimated_minutes": 8,
+      "official_shiur_number": 7,
+      "chunk_summary": "Practical rulings and bracha disagreements",
+      "content_text": "I. Making dough and freezing half  – The שש״כ (מב-יא) (86) passkins that one should perform hafrasha without a bracha (in accordance with the לקט העומר above, who requires all opinions to agree for a bracha to be required). \n\nII. Dividing the dough, half for challah and half for cake – The שש״כ (מב-יא) (86) quotes the חזון איש, who passkins that the dough is exempt from hafrasha altogether. Even if one uses the same batch to bake cookies with different flavors, there is no obligation to be mafrish. However, he quotes RSZA in a footnote, who requires hafrasha without a bracha. In מעדני שלמה (עמ׳ רפח) (87), RSZA is quoted as saying that in this situation, there is a full obligation of hafrashas challah with a bracha, since we actually passkin like the first answer that the only determining factor is whether the dough is baked for oneself or others. However, the footnote there quotes the שש״כ who writes that lema’ase, a bracha should not be recited because of the opinion of the חזון איש.\n\nIII. Baking challah to give to friends and family – The מנחת יצחק (ח״י-קב) (88) passkins that one should be mafrish without a bracha because the bread will ultimately be divided among different people. This follows the view of the לקט העומר that all four opinions must require hafrasha in order to recite a bracha. According to the first answer, one is exempt from hafrasha altogether in this scenario because the determining factor is whether the dough is baked for one person or for many people. But since the other answers require separating challah, one should be mafrish without a bracha. However, if a shiur challah will remain in your possession after giving out the challahs, you should certainly be mafrish with a bracha. \n\nThe מנחת יצחק acknowledges that some are mafrish with a bracha. They rely on the חזון איש (answer #4), who passkins that the determining factor is whether the owner minds if the doughs touch/mix. Lema’ase, the מנחת יצחק passkins that if you bake challah for neighbors, family, or soldiers who will not be eating with you, and a shiur challah does not remain in your possession, you should be mafrish without a bracha. \n\nHowever, many people are mafrish with a bracha even in this situation because they rely on two opinions: 1) The חזון איש (mentioned above). 2) Some understand within the לבוש and גר״א (answer #1) and מעדני מלך (answer #2) that they exempt hafrasha only when the dough is divided and given out while it is still dough. But if it is first baked and then given out, there is an obligation to be mafrish. According to this second approach, all four answers would require hafrasha in our situation. The מדריך הלכות חלה (פ״ה-כ) and לבוש מרדכי (פ״כ-ב) passkin that one may recite a bracha when baking challah with the intent to give it out afterward. (However, if you are makpid not to touch/mix the two loaves you baked, you should not be mafrish with a bracha because the חזון איש would exempt in such a situation.)\n\nLema’ase, it seems that the posskim are divided on this question: many passkin that one does recite a bracha, and many hold that it is best to be mafrish without a bracha (see also אהל יעקב שכו-י). Lema’ase, you should ask your Rav.\n\nIV. Baking all the dough at once and freezing half the challahs – Hafrasha should be done with a bracha, since all the opinions agree in this case. According to the צל״ח, placing the baked challahs on the table suffices to combine them (see לבוש מרדכי (פ״כ-ו)). ",
+      "related_qa": [
+        "HC2-Q10",
+        "HC2-Q11",
+        "HC2-Q12"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-L7",
+      "source_type": "notes",
+      "section_key": "L",
+      "chunk_title": "Four-opinion halachic decision chart",
+      "paragraph_range": "127–130",
+      "paragraph_start_zero_based": 126,
+      "paragraph_end_zero_based": 129,
+      "difficulty": "Practical",
+      "estimated_minutes": 5,
+      "official_shiur_number": 7,
+      "chunk_summary": "Four-opinion halachic decision chart",
+      "content_text": "Below is a summary chart:\n\nPractical Applications",
+      "related_qa": [
+        "HC2-Q10",
+        "HC2-Q11",
+        "HC2-Q12"
+      ],
+      "embedded_tables": [
+        [
+          [
+            "",
+            "Answer #1 - לבוש and גר״א",
+            "Answer #2 -מעדני מלך",
+            "Answer #3 -בית אפרים",
+            "Answer #4 -חזון איש",
+            "Pssak"
+          ],
+          [
+            "Freeze half of dough",
+            "Mafrish",
+            "No hafrasha",
+            "No hafrasha",
+            "Mafrish",
+            "Mafrish without bracha"
+          ],
+          [
+            "Bake half of dough as cake",
+            "Mafrish",
+            "Mafrish",
+            "No hafrasha",
+            "No hafrasha",
+            "Mafrish without bracha (some disagree)"
+          ],
+          [
+            "Gift half",
+            "No hafrasha (some hold if given after baking, you are mafrish)",
+            "No hafrasha (some hold if given after baking, you are mafrish)",
+            "Mafrish (צל״ח – just placing on table is combining)",
+            "Mafrish if not makpid who gets which loaf",
+            "When not makpid - Some are mafrish without bracha and some with."
+          ],
+          [
+            "Bake all and freeze some",
+            "Mafrish",
+            "Mafrish",
+            "Mafrish",
+            "Mafrish",
+            "Mafrish with bracha"
+          ]
+        ]
+      ],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-L8",
+      "source_type": "notes",
+      "section_key": "L",
+      "chunk_title": "Communal challah bakes and school programs",
+      "paragraph_range": "131–138",
+      "paragraph_start_zero_based": 130,
+      "paragraph_end_zero_based": 137,
+      "difficulty": "Practical",
+      "estimated_minutes": 7,
+      "official_shiur_number": 7,
+      "chunk_summary": "Communal challah bakes and school programs",
+      "content_text": "Communal challah bakes\n\n\tTo conclude this section, we will discuss two events that have become increasingly popular of late – communal challah bakes and teachers baking challah in gan (kindergarten) or school. \n\n\tIn many challah bakes, each woman receives about 1 kg of flour, an amount that is exempt from hafrashas challah according to all opinions. In many of these cases, the organizers instruct the women to combine their portion with that of the woman next to them, which gives them a total of 2 kg of flour, and one of them is then mafrish from the batch with a bracha. Afterward, the batch is divided back into 1 kg each, and each woman braids her batch of dough and takes it home to bake. \n\n\tSimilarly, in gan or school, either the kids bring home the raw dough they braided and bake it at home, or the teacher bakes the dough in school and gives the child the baked challah to bring home. In these situations, are the women in the challah bake, or the teachers or parents of the children, required to be mafrish? If yes, should they be mafrish challah with a bracha?\n\nBased on what we learned in the S”A and acharonim, these challah bakes, and schools where  teachers give out dough for kids to take home, raise serious halachic questions. As the Mishnah taught, and the S”A passkined, two women who plan to divide dough before it is baked are not required to be mafrish since the dough is already viewed as being divided. If so, the hafrasha performed is essentially meaningless, and whoever recites a bracha is reciting a bracha le’vatallah.\n\nIs there any solution? The simplest solution halachically is to give each woman in the challah bake 1.66 kg of flour, and for the teacher in the gan or school to make a large batch, such that she is left with at least 1.66 kg of flour. But it may be too difficult to distribute such a large amount of flour to everyone. \n\nIs there a solution when each woman only receives 1 kg? One possibility would be for at least one woman to receive at least 1.66 kg of flour to take home and bake. That woman can then recite the bracha, and everyone else can at least answer amen. However, most challah bakes want to give as many women as possible the opportunity to recite the bracha. Would having one of the two women take the entire 2 kg batch home to bake solve the problem if she plans on giving half of it back to her friend after it is baked? Similarly, what is the halacha if the teacher in school or gan bakes all the bread at home (or in the gan) and then distributes it to the children to bring home? \n\nTo answer these questions, we need to distinguish between two situations: when the teacher bakes the bread before distributing it to the students, and when the dough is distributed raw for the recipients to bake at home. The second situation includes both a communal challah bake, where the women take home raw dough, and a classroom activity, where the teacher gives the students raw dough to take home and bake.",
+      "related_qa": [
+        "HC2-Q13"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-L9",
+      "source_type": "notes",
+      "section_key": "L",
+      "chunk_title": "Gan: baked distribution versus raw dough",
+      "paragraph_range": "139–141",
+      "paragraph_start_zero_based": 138,
+      "paragraph_end_zero_based": 140,
+      "difficulty": "Practical",
+      "estimated_minutes": 6,
+      "official_shiur_number": 7,
+      "chunk_summary": "Gan: baked distribution versus raw dough",
+      "content_text": " Case #1 – If the teacher bakes the dough and gives the child the specific bread that they braided, the אהל יעקב (שכו-טו) (89) passkins that the batch is exempt from hafrashas challah since none of the four reasons discussed above would apply. According to answers #1 and #2, hafrashas challah is not required because the challah was divided with intent to give out to different people (and according to the second answer, both criteria are needed: A) All of the dough baked together, and B) the dough is baked for one person). According to answers #3 and 4, hafrashas challah is also not required because you are particular that the loaves do not touch/mix (even if they are placed in the same box), since each individual wishes to receive the specific challah they braided. Accordingly, there is no requirement to be mafrish challah because the dough is viewed as if it was already divided while it is still dough.  \n\nRav Elyashiv in אשרי האיש (יו״ד ח״ב עמ׳ קעא) (90) discusses this case of the teacher baking the challah in gan and then distributing it to the children. He passkins that hafrasha should be done without a bracha. Presumably, the reason for this pssak is because according to answers #1 and #2, hafrasha is not required since it is made for multiple people. According to answers #3 and #4, hafrasha is required because they will be joined together, at least on the table (like the צל״ח), and the teacher does not mind that the challahs touch/mix. Therefore, it is best to be mafrish without a bracha. (If the teacher or students insist that each child receive the challah he or she braided, no hafrasha is required, as explained in the previous paragraph, since none of the four reasons apply.)\n\n\tCase #2 – If each woman at the challah bake braids her own dough with the intention of taking it home to bake, or each child in the gan receives the raw dough that he or she braided to bake at home, then this would be identical to the case described in the Mishnah: the dough is exempt from hafrashas challah, even if the original batch contained a shiur challah. Since the intention from the outset was to divide the dough into separate portions, each smaller than a shiur challah, it is considered divided from the start.",
+      "related_qa": [
+        "HC2-Q13"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-L10",
+      "source_type": "notes",
+      "section_key": "L",
+      "chunk_title": "Ownership workaround and final guidance for communal bakes",
+      "paragraph_range": "142–144",
+      "paragraph_start_zero_based": 141,
+      "paragraph_end_zero_based": 143,
+      "difficulty": "Practical",
+      "estimated_minutes": 7,
+      "official_shiur_number": 7,
+      "chunk_summary": "Ownership workaround and final guidance for communal bakes",
+      "content_text": "One possibility to require a bracha is if the two women combine their 1 kg of flour together. One of them then fully transfers ownership of her 1 kg to her friend so that the latter owns the entire portion of dough, and the former only assists with the braiding. The woman who now owns the whole batch takes it home and bakes it, with the intention to give her friend some of the finished challahs, though not necessarily the piece her friend braided. The friend also would not be upset if she does not receive any challah. In essence, this is the same as the case of a woman baking her own challah with intention to give some to her neighbors or friends. In that case, we saw that the חזון איש and others require hafrashas challah with a bracha since the owner does not mind if the challahs touch/mix, and the מנחת יצחק would require hafrasha without a bracha (since according to the first answer hafrasha is not required). This suggestion might also be effective in a gan if the teacher retains ownership of the dough and, after she bakes it, she gives it out to the students, making sure not to specifically give each child the challah they braided. \n\n\tTo summarize, the only way that every woman present at a large challah bake can be mafrish challah with a bracha is by providing each of them with 1.66 kg of flour. However, if the women do not each wish to recite their own bracha, one woman should prepare dough using at least 1.66 kg of flour and intend to keep that entire portion for herself. She can then recite the bracha, and the other women can respond amen. If two women combine their dough of 1 kg each (to reach the shiur challah), and one woman bakes all the dough while planning to give her friend some of the finished challahs, but without specifically giving her the challah she braided, the חזון איש would allow that one woman to perform hafrasha with a bracha, while the מנחת יצחק would require hafrasha without a bracha. As mentioned above, in such a situation, one should ask his Rav which opinion to follow. \n\nUnfortunately, most organizers of challah bakes do not know these halachos (and neither do the participants), and they are מכשיל thousands of women in reciting a bracha le’vatallah in cases where all agree the hafrasha is not performed. Therefore, if your community is organizing a challah bake, it is best to familiarize oneself with the above options and consult a Rav beforehand.  ",
+      "related_qa": [
+        "HC2-Q13"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-L11",
+      "source_type": "notes",
+      "section_key": "L",
+      "chunk_title": "Commercial bakery and ordered dough",
+      "paragraph_range": "145–148",
+      "paragraph_start_zero_based": 144,
+      "paragraph_end_zero_based": 147,
+      "difficulty": "Advanced",
+      "estimated_minutes": 6,
+      "official_shiur_number": 7,
+      "chunk_summary": "Commercial bakery and ordered dough",
+      "content_text": "Baker\n\n\tWe learned above in the S”A (80) that a commercial baker who makes a large batch of dough to divide and sell in smaller portions is obligated to be mafrish challah with a bracha because if he is not able to sell all the dough, he will bake the leftovers for himself. In other words, when a baker makes a batch of dough, although he intends on selling it, we do not view the dough as having already been divided. This is because he divides the dough for the customer, but if there are leftovers that the customers do not purchase, he will keep them for himself. Therefore, he is obligated to be mafrish. In contrast, when an ordinary woman bakes with intention to divide it among others, since her actions are only dependent on herself, the batch of dough is considered to have already been divided, and she is exempt from being mafrish challah. \n\nToday, most bakeries do not usually sell raw portions of dough to customers; they sell ready-made rolls or loaves of bread, and if no one buys them, they are usually thrown out or given away. Are bakers today obligated to be mafrish challah? The שו״ת משנת יוסף (ט״ו-רב) (91) passkins that bakeries today are still obligated to be mafrish because even if their batch of dough is considered as already divided, since they are later placed in baskets to be sold, they are joined by the basket and obligated in hafrashas challah. Additionally, even today, the baker may take home many of the unsold products. The הפרשת חלה כהלכתה (פ״ה הע׳ 163) offers an additional reason why bakeries today must separate challah: a single customer may purchase several loaves or baked goods that together amount to a shiur challah, in which case hafrashas challah is required. \n\nWhat is the halacha regarding a bakery that takes orders and bakes only whatever orders are received, as is very common among home bakeries? The לקט העומר (פ״ז סקי״א) passkins that if people preorder from the baker and each individual order is less than a shiur challah, the baker is not obligated to be mafrish, even if he bakes all the bread from one batch, since there will be no leftovers. ",
+      "related_qa": [
+        "HC2-Q10"
+      ],
+      "embedded_tables": [],
+      "asset_review_required": false
+    },
+    {
+      "chunk_code": "HC2-Q1",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 1,
+      "chunk_title": "You are making healthy challah for Shabbos – 40% spelt, 40% whole wheat, and 20% oats. In total",
+      "question_text": "You are making healthy challah for Shabbos – 40% spelt, 40% whole wheat, and 20% oats. In total, you have the required weight for hafrashas challah. Are you obligated to be mafrish?",
+      "answer_text": "Yes. The S”A (59) passkins that all of the 5 grains can join together while they are flour to require hafrashas challah. ",
+      "content_text": "You are making healthy challah for Shabbos – 40% spelt, 40% whole wheat, and 20% oats. In total, you have the required weight for hafrashas challah. Are you obligated to be mafrish?\n\nYes. The S”A (59) passkins that all of the 5 grains can join together while they are flour to require hafrashas challah. ",
+      "paragraph_range": "2–3",
+      "related_notes": [
+        "HC2-H1",
+        "HC2-H2",
+        "HC2-H3"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q2",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 2,
+      "chunk_title": "You are having guests for Shabbos who only eat spelt, so you make 1 kg of challah from spelt fl",
+      "question_text": "You are having guests for Shabbos who only eat spelt, so you make 1 kg of challah from spelt flour and 1 kg of challah wheat flour. Do they combine to require hafrashas challah?",
+      "answer_text": "The S”A (59) passkins that two batches that each contain less than the shiur challah may only combine in specific pairs delineated in the chart in סיכום הלכות (60). Spelt and wheat do pair up. However, the S”A (63-64) adds that even when the grains pair together, the batches only combine in practice if they either stick to one another, are placed in a box, or are covered with a cloth (some require wrapping the cloth around the dough such that it is covered on all sides). Even if one of those conditions is fulfilled, they combine only if you are not particular about keeping them separate.  ",
+      "content_text": "You are having guests for Shabbos who only eat spelt, so you make 1 kg of challah from spelt flour and 1 kg of challah wheat flour. Do they combine to require hafrashas challah?\n\nThe S”A (59) passkins that two batches that each contain less than the shiur challah may only combine in specific pairs delineated in the chart in סיכום הלכות (60). Spelt and wheat do pair up. However, the S”A (63-64) adds that even when the grains pair together, the batches only combine in practice if they either stick to one another, are placed in a box, or are covered with a cloth (some require wrapping the cloth around the dough such that it is covered on all sides). Even if one of those conditions is fulfilled, they combine only if you are not particular about keeping them separate.  ",
+      "paragraph_range": "4–7",
+      "related_notes": [
+        "HC2-H1",
+        "HC2-H2",
+        "HC2-H3",
+        "HC2-H4",
+        "HC2-I1",
+        "HC2-I2",
+        "HC2-I4",
+        "HC2-K3"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q3",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 3,
+      "chunk_title": "What if each batch in the previous case contains 1.66 kg? Can you place them next to one anothe",
+      "question_text": "What if each batch in the previous case contains 1.66 kg? Can you place them next to one another and do one hafrashas challah?",
+      "answer_text": "No. The S”A (59) passkins that when each batch contains a shiur challah, you may only be mafrish from one batch to the other if they are not כלאים with each other, such as when both batches are from the same grain (even if one is whole wheat and one regular flour) or if you are mafrish from spelt for rye (and vice versa) or from barley for oats (and vice versa). Once the grains are compatible, the S”A (65) passkins that as long as the batches are in the same room (not in a container) you can be mafrish from one to the other, and the Rama (67) adds that you can do so even if you do not want them to mix. According to the ט״ז, if you do not want them to mix, they should touch one another.",
+      "content_text": "What if each batch in the previous case contains 1.66 kg? Can you place them next to one another and do one hafrashas challah?\n\nNo. The S”A (59) passkins that when each batch contains a shiur challah, you may only be mafrish from one batch to the other if they are not כלאים with each other, such as when both batches are from the same grain (even if one is whole wheat and one regular flour) or if you are mafrish from spelt for rye (and vice versa) or from barley for oats (and vice versa). Once the grains are compatible, the S”A (65) passkins that as long as the batches are in the same room (not in a container) you can be mafrish from one to the other, and the Rama (67) adds that you can do so even if you do not want them to mix. According to the ט״ז, if you do not want them to mix, they should touch one another.",
+      "paragraph_range": "8–9",
+      "related_notes": [
+        "HC2-H1",
+        "HC2-H2",
+        "HC2-H3",
+        "HC2-H4",
+        "HC2-J1",
+        "HC2-J2",
+        "HC2-J3",
+        "HC2-K3"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q4",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 4,
+      "chunk_title": "Mazel Tov! Someone in your building had a baby, and you and two other neighbors volunteered to ",
+      "question_text": "Mazel Tov! Someone in your building had a baby, and you and two other neighbors volunteered to make challah. Each of you prepared 1 kg of challah, and you also volunteered to deliver the challahs. You place them all in a box when your frum friend says, “What are you doing? They are now obligated in hafrashas challah!” What is he talking about?",
+      "answer_text": "If the challahs are made from the same grain, or even if they are made from different grains but the grains pair up with one another, and the parents of the baby do not mind if the breads mix, you are obligated to be mafrish challah with a bracha. However, if 1 kg was wheat flour and another kg was spelt and you do not want them to mix, you are not required to be mafrish.",
+      "content_text": "Mazel Tov! Someone in your building had a baby, and you and two other neighbors volunteered to make challah. Each of you prepared 1 kg of challah, and you also volunteered to deliver the challahs. You place them all in a box when your frum friend says, “What are you doing? They are now obligated in hafrashas challah!” What is he talking about?\n\nIf the challahs are made from the same grain, or even if they are made from different grains but the grains pair up with one another, and the parents of the baby do not mind if the breads mix, you are obligated to be mafrish challah with a bracha. However, if 1 kg was wheat flour and another kg was spelt and you do not want them to mix, you are not required to be mafrish.",
+      "paragraph_range": "10–11",
+      "related_notes": [
+        "HC2-I1",
+        "HC2-I2",
+        "HC2-I4",
+        "HC2-I5",
+        "HC2-K8"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q5",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 5,
+      "chunk_title": "Your frum friend walks into your house and sees you covering all the baked challah with a beach",
+      "question_text": "Your frum friend walks into your house and sees you covering all the baked challah with a beach towel. You explain that you forgot to be mafrish before baking, so you need to cover them to be mafrish. He responds, “Go learn the halachos of hafrashas challah because you don’t know what you are talking about!” Is he right?",
+      "answer_text": "The S”A (63) passkins that covering the challah joins the different batches together (assuming they are from grains that may be joined). However, the ש״ך quotes the מהרי״ל who passkins that a cloth only works if it is similar to a box. Therefore, you would need to place the dough in the center of the towel and then raise the corners of the towel on top of the dough, forming a makeshift container. ",
+      "content_text": "Your frum friend walks into your house and sees you covering all the baked challah with a beach towel. You explain that you forgot to be mafrish before baking, so you need to cover them to be mafrish. He responds, “Go learn the halachos of hafrashas challah because you don’t know what you are talking about!” Is he right?\n\nThe S”A (63) passkins that covering the challah joins the different batches together (assuming they are from grains that may be joined). However, the ש״ך quotes the מהרי״ל who passkins that a cloth only works if it is similar to a box. Therefore, you would need to place the dough in the center of the towel and then raise the corners of the towel on top of the dough, forming a makeshift container. ",
+      "paragraph_range": "12–13",
+      "related_notes": [
+        "HC2-I1",
+        "HC2-I3",
+        "HC2-I4"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q6",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 6,
+      "chunk_title": "As you take the freshly-baked challah out of the oven, you remember that you were never mafrish",
+      "question_text": "As you take the freshly-baked challah out of the oven, you remember that you were never mafrish challah. What should you do? On erev Pesach, you notice that the matzah you bought did not have challah separated. What should you do?",
+      "answer_text": "The משנ״ב (66) passkins that when combining challah or matzah in a box, each with less than a shiur challah, in order to create the obligation of hafrashas challah, the two breads/matzahs should be touching. Rav Chaim Kanievsky (68) passkins that if they are not touching, you should still be mafrish, but without a bracha. Therefore, regarding combining different loaves of challah, you should either place them in a box or cloth (touching). Alternatively, according to the simple understanding of the S”A (63),  covering them with a cloth alone combines them. \n\nRegarding matzah, where each box has less than the shiur challah, there are three ways to combine them to require hafrasha: 1) Remove them all out of their boxes and place them in one larger box (making sure that all of them are within the airspace of the box). 2) Open the boxes and cover them with a cloth. 3) Theקובץ מבית לוי  (70) suggests placing the open matzah boxes into a larger box (or cloth) and then placing a single matzah across both boxes, such that it touches the pile underneath in each box. In such a manner, the matzah on top connects the matzahs in both boxes.",
+      "content_text": "As you take the freshly-baked challah out of the oven, you remember that you were never mafrish challah. What should you do? On erev Pesach, you notice that the matzah you bought did not have challah separated. What should you do?\n\nThe משנ״ב (66) passkins that when combining challah or matzah in a box, each with less than a shiur challah, in order to create the obligation of hafrashas challah, the two breads/matzahs should be touching. Rav Chaim Kanievsky (68) passkins that if they are not touching, you should still be mafrish, but without a bracha. Therefore, regarding combining different loaves of challah, you should either place them in a box or cloth (touching). Alternatively, according to the simple understanding of the S”A (63),  covering them with a cloth alone combines them. \n\nRegarding matzah, where each box has less than the shiur challah, there are three ways to combine them to require hafrasha: 1) Remove them all out of their boxes and place them in one larger box (making sure that all of them are within the airspace of the box). 2) Open the boxes and cover them with a cloth. 3) Theקובץ מבית לוי  (70) suggests placing the open matzah boxes into a larger box (or cloth) and then placing a single matzah across both boxes, such that it touches the pile underneath in each box. In such a manner, the matzah on top connects the matzahs in both boxes.",
+      "paragraph_range": "14–16",
+      "related_notes": [
+        "HC2-I3",
+        "HC2-K1",
+        "HC2-K2",
+        "HC2-K3"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q7",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 7,
+      "chunk_title": "Last Shabbos, only you and your wife were planning to be home, so you used 1 kg of flour to bak",
+      "question_text": "Last Shabbos, only you and your wife were planning to be home, so you used 1 kg of flour to bake challah. On Friday, you got invited out and decide to freeze the challah for the next week. The following week, you forgot about the challah in the freezer and baked another kg of challah, only to be invited out again. You are about to place the second batch of challah in the freezer when your wife yells, “Wait! If we put them in the freezer, we will be obligated to be mafrish! The freezer is a box that combines the two batches!” Is she right?",
+      "answer_text": "RSZA (71) was uncertain whether a freezer is considered a kli that can combine dough for a shiur hafrasha, and he is quoted as saying that it is best to be mafrish without a bracha. Rav Neventzal (72) passkins that a freezer or fridge is not considered a kli and cannot combine its contents to require hafrasha. However, theמשנת אלחנן  writes that if the challahs are placed in a freezer drawer (as is common in stand-alone freezers), the removeable drawer is certainly considered a kli that combines the challahs, and they would require hafrasha. ",
+      "content_text": "Last Shabbos, only you and your wife were planning to be home, so you used 1 kg of flour to bake challah. On Friday, you got invited out and decide to freeze the challah for the next week. The following week, you forgot about the challah in the freezer and baked another kg of challah, only to be invited out again. You are about to place the second batch of challah in the freezer when your wife yells, “Wait! If we put them in the freezer, we will be obligated to be mafrish! The freezer is a box that combines the two batches!” Is she right?\n\nRSZA (71) was uncertain whether a freezer is considered a kli that can combine dough for a shiur hafrasha, and he is quoted as saying that it is best to be mafrish without a bracha. Rav Neventzal (72) passkins that a freezer or fridge is not considered a kli and cannot combine its contents to require hafrasha. However, theמשנת אלחנן  writes that if the challahs are placed in a freezer drawer (as is common in stand-alone freezers), the removeable drawer is certainly considered a kli that combines the challahs, and they would require hafrasha. ",
+      "paragraph_range": "17–18",
+      "related_notes": [
+        "HC2-K4"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q8",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 8,
+      "chunk_title": "Instead of placing the challah in the freezer, you tell your hosts, “I will bring challah to th",
+      "question_text": "Instead of placing the challah in the freezer, you tell your hosts, “I will bring challah to the meal,” and you place both batches in a plastic bag. Is the plastic bag considered a kli that combines? What if you place them in a box, but each challah is wrapped separately in aluminum foil or plastic wrap (i.e., they are not touching)? Do they combine?",
+      "answer_text": "Rav Chaim Kanievsky (74) passkins that even a plastic bag can combine two batches of dough. He adds in the name of Rav Elyashiv (75) that foil or plastic wrap around each challah is batel to the challah, and the challahs are considered touching.",
+      "content_text": "Instead of placing the challah in the freezer, you tell your hosts, “I will bring challah to the meal,” and you place both batches in a plastic bag. Is the plastic bag considered a kli that combines? What if you place them in a box, but each challah is wrapped separately in aluminum foil or plastic wrap (i.e., they are not touching)? Do they combine?\n\nRav Chaim Kanievsky (74) passkins that even a plastic bag can combine two batches of dough. He adds in the name of Rav Elyashiv (75) that foil or plastic wrap around each challah is batel to the challah, and the challahs are considered touching.",
+      "paragraph_range": "19–20",
+      "related_notes": [
+        "HC2-K5",
+        "HC2-K6",
+        "HC2-K8"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q9",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 9,
+      "chunk_title": "The plastic bag had a hole, so you decide not to use it. Instead, you just put both batches of ",
+      "question_text": "The plastic bag had a hole, so you decide not to use it. Instead, you just put both batches of challah in the car to deliver them to your host before Shabbos. Does the car combine the batches and require you to perform hafrashas challah?",
+      "answer_text": "The אהל יעקב (76) passkins that a car is not a kli that can combine challahs for this purpose since it is larger than 40 סאה.",
+      "content_text": "The plastic bag had a hole, so you decide not to use it. Instead, you just put both batches of challah in the car to deliver them to your host before Shabbos. Does the car combine the batches and require you to perform hafrashas challah?\n\nThe אהל יעקב (76) passkins that a car is not a kli that can combine challahs for this purpose since it is larger than 40 סאה.",
+      "paragraph_range": "21–22",
+      "related_notes": [
+        "HC2-K7"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q10",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 10,
+      "chunk_title": "Mazel tov! Another family in your building had a baby. Since you were planning on baking challa",
+      "question_text": "Mazel tov! Another family in your building had a baby. Since you were planning on baking challah this week, you offer to make them a few loaves. As you are about to recite the bracha, your frum friend runs in. “Wait! You can’t make a bracha! You are dividing the bread!” What is he talking about?",
+      "answer_text": "The S”A (80) passkins that if a batch of dough that contains enough flour to be obligated in hafrashas challah is prepared with intent to then separate the dough into smaller portions, you are not required to be mafrish challah. The מאירי (79) explains that since the batch will eventually be divided, it is viewed as already divided into portions that are too small to be obligated in hafrasha. The problem is that if so, how are women ever mafrish challah with a bracha, since they usually divide their batches of dough into smaller loaves that are each less than 1.66 kg? \n\nThere are 4 answers given: 1) If dividing the batch for oneself, the batch is still obligated in challah. 2) The batch is only exempt from challah when it is divided and baked on different days, but if it is all baked on the same day and made for one household, you are obligated to be mafrish, even if you eat it over a few days. 3) Since the baked challahs will be joined in a kli after baking, they are not considered to have been divided. 4) You are only exempt from challah if you do not want the different batches mixing, but if you do not mind, you are allowed to split them up and you would still be obligated in hafrasha. \n\nIn the above scenario, according to answers #1 and #2, you may not be mafrish because the dough was divided in order to be distributed among different people. According to answers #3 and #4, you should be mafrish with a bracha since we assume the challahs will be placed together when coming out of the oven, and you do not mind the challahs mixing. Lema’ase, we passkin that it is best to be mafrish without a bracha, though those who recite a bracha rely on answer #4 (the חזון איש). Additionally, some achronim understand that the first answer only exempts hafrasha if the dough was divided and given out while it is still dough. But if it is all baked at once and then given out, you are obligated to be mafrish. ",
+      "content_text": "Mazel tov! Another family in your building had a baby. Since you were planning on baking challah this week, you offer to make them a few loaves. As you are about to recite the bracha, your frum friend runs in. “Wait! You can’t make a bracha! You are dividing the bread!” What is he talking about?\n\nThe S”A (80) passkins that if a batch of dough that contains enough flour to be obligated in hafrashas challah is prepared with intent to then separate the dough into smaller portions, you are not required to be mafrish challah. The מאירי (79) explains that since the batch will eventually be divided, it is viewed as already divided into portions that are too small to be obligated in hafrasha. The problem is that if so, how are women ever mafrish challah with a bracha, since they usually divide their batches of dough into smaller loaves that are each less than 1.66 kg? \n\nThere are 4 answers given: 1) If dividing the batch for oneself, the batch is still obligated in challah. 2) The batch is only exempt from challah when it is divided and baked on different days, but if it is all baked on the same day and made for one household, you are obligated to be mafrish, even if you eat it over a few days. 3) Since the baked challahs will be joined in a kli after baking, they are not considered to have been divided. 4) You are only exempt from challah if you do not want the different batches mixing, but if you do not mind, you are allowed to split them up and you would still be obligated in hafrasha. \n\nIn the above scenario, according to answers #1 and #2, you may not be mafrish because the dough was divided in order to be distributed among different people. According to answers #3 and #4, you should be mafrish with a bracha since we assume the challahs will be placed together when coming out of the oven, and you do not mind the challahs mixing. Lema’ase, we passkin that it is best to be mafrish without a bracha, though those who recite a bracha rely on answer #4 (the חזון איש). Additionally, some achronim understand that the first answer only exempts hafrasha if the dough was divided and given out while it is still dough. But if it is all baked at once and then given out, you are obligated to be mafrish. ",
+      "paragraph_range": "23–26",
+      "related_notes": [
+        "HC2-L1",
+        "HC2-L2",
+        "HC2-L3",
+        "HC2-L5",
+        "HC2-L6",
+        "HC2-L7",
+        "HC2-L11"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q11",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 11,
+      "chunk_title": "Next Shabbos, you decide to make a batch of dough with 1.66 kg of flour; half will be for chall",
+      "question_text": "Next Shabbos, you decide to make a batch of dough with 1.66 kg of flour; half will be for challah and the other half for chocolate babka. Are you obligated to be mafrish? In essence, you have two batches, each with less than a shiur challah.",
+      "answer_text": "According to the חזון איש (83), you are exempt from being mafrish, since you do not want the batches to mix, but RSZA (87) seems to require hafrasha because you plan to keep all of the dough (answer #1 in the previous question). Lema’ase, it is best to be mafrish without a bracha. ",
+      "content_text": "Next Shabbos, you decide to make a batch of dough with 1.66 kg of flour; half will be for challah and the other half for chocolate babka. Are you obligated to be mafrish? In essence, you have two batches, each with less than a shiur challah.\n\nAccording to the חזון איש (83), you are exempt from being mafrish, since you do not want the batches to mix, but RSZA (87) seems to require hafrasha because you plan to keep all of the dough (answer #1 in the previous question). Lema’ase, it is best to be mafrish without a bracha. ",
+      "paragraph_range": "27–28",
+      "related_notes": [
+        "HC2-L2",
+        "HC2-L3",
+        "HC2-L4",
+        "HC2-L6",
+        "HC2-L7"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q12",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 12,
+      "chunk_title": "Are you required to be mafrish challah when you freeze half the batch of dough to be baked next",
+      "question_text": "Are you required to be mafrish challah when you freeze half the batch of dough to be baked next week?",
+      "answer_text": "The שש״כ (86) passkins that hafrasha should be done without a bracha. Here too, according to the חזון איש, hafrasha is required since you do not mind that they mix, but according to the מעדני מלך (answer #2) quoted in theפת״ש  (82), you are exempt from hafrasha because the batch is divided to be baked over a few days. ",
+      "content_text": "Are you required to be mafrish challah when you freeze half the batch of dough to be baked next week?\n\nThe שש״כ (86) passkins that hafrasha should be done without a bracha. Here too, according to the חזון איש, hafrasha is required since you do not mind that they mix, but according to the מעדני מלך (answer #2) quoted in theפת״ש  (82), you are exempt from hafrasha because the batch is divided to be baked over a few days. ",
+      "paragraph_range": "29–30",
+      "related_notes": [
+        "HC2-L2",
+        "HC2-L3",
+        "HC2-L4",
+        "HC2-L6",
+        "HC2-L7"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    },
+    {
+      "chunk_code": "HC2-Q13",
+      "source_type": "qa",
+      "section_key": "Q&A",
+      "question_number": 13,
+      "chunk_title": "How do women recite a bracha at a communal challah bake if each person receives less than a shi",
+      "question_text": "How do women recite a bracha at a communal challah bake if each person receives less than a shiur challah of dough? Even if all the dough is kneaded together, isn’t it intended to be divided into portions smaller than a shiur challah?",
+      "answer_text": "This is very problematic. If each woman only receives 1 kg of flour, she is exempt from hafrasha. Even if she combines it with that of her friend, she is still exempt from hafrasha if they each take home their batch of dough. If they combine it and one of the two women gifts her portion to the other, and the other takes home the entire 2 kg of dough and bakes it, this would be similar to a case of baking a shiur challah with intent to distribute some of it to others. Therefore, if she gives back to her friend some of the baked challah (without specifically giving her the challah she braided), according to the חזון איש, hafrasha should be recited with a bracha, while according to the מנחת יצחק (88), hafrasha should be done without a bracha.  ",
+      "content_text": "How do women recite a bracha at a communal challah bake if each person receives less than a shiur challah of dough? Even if all the dough is kneaded together, isn’t it intended to be divided into portions smaller than a shiur challah?\n\nThis is very problematic. If each woman only receives 1 kg of flour, she is exempt from hafrasha. Even if she combines it with that of her friend, she is still exempt from hafrasha if they each take home their batch of dough. If they combine it and one of the two women gifts her portion to the other, and the other takes home the entire 2 kg of dough and bakes it, this would be similar to a case of baking a shiur challah with intent to distribute some of it to others. Therefore, if she gives back to her friend some of the baked challah (without specifically giving her the challah she braided), according to the חזון איש, hafrasha should be recited with a bracha, while according to the מנחת יצחק (88), hafrasha should be done without a bracha.  ",
+      "paragraph_range": "31–32",
+      "related_notes": [
+        "HC2-L1",
+        "HC2-L3",
+        "HC2-L8",
+        "HC2-L9",
+        "HC2-L10"
+      ],
+      "difficulty": "Review",
+      "estimated_minutes": null,
+      "official_shiur_number": null
+    }
+  ],
+  "links": [
+    {
+      "from_chunk_code": "HC2-H1",
+      "to_chunk_code": "HC2-Q1",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q1",
+      "to_chunk_code": "HC2-H1",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-H1",
+      "to_chunk_code": "HC2-Q2",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q2",
+      "to_chunk_code": "HC2-H1",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-H1",
+      "to_chunk_code": "HC2-Q3",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q3",
+      "to_chunk_code": "HC2-H1",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-H2",
+      "to_chunk_code": "HC2-Q1",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q1",
+      "to_chunk_code": "HC2-H2",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-H2",
+      "to_chunk_code": "HC2-Q2",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q2",
+      "to_chunk_code": "HC2-H2",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-H2",
+      "to_chunk_code": "HC2-Q3",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q3",
+      "to_chunk_code": "HC2-H2",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-H3",
+      "to_chunk_code": "HC2-Q1",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q1",
+      "to_chunk_code": "HC2-H3",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-H3",
+      "to_chunk_code": "HC2-Q2",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q2",
+      "to_chunk_code": "HC2-H3",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-H3",
+      "to_chunk_code": "HC2-Q3",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q3",
+      "to_chunk_code": "HC2-H3",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-H4",
+      "to_chunk_code": "HC2-Q2",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q2",
+      "to_chunk_code": "HC2-H4",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-H4",
+      "to_chunk_code": "HC2-Q3",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q3",
+      "to_chunk_code": "HC2-H4",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-I1",
+      "to_chunk_code": "HC2-Q2",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q2",
+      "to_chunk_code": "HC2-I1",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-I1",
+      "to_chunk_code": "HC2-Q4",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q4",
+      "to_chunk_code": "HC2-I1",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-I1",
+      "to_chunk_code": "HC2-Q5",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q5",
+      "to_chunk_code": "HC2-I1",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-I2",
+      "to_chunk_code": "HC2-Q2",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q2",
+      "to_chunk_code": "HC2-I2",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-I2",
+      "to_chunk_code": "HC2-Q4",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q4",
+      "to_chunk_code": "HC2-I2",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-I3",
+      "to_chunk_code": "HC2-Q5",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q5",
+      "to_chunk_code": "HC2-I3",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-I3",
+      "to_chunk_code": "HC2-Q6",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q6",
+      "to_chunk_code": "HC2-I3",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-I4",
+      "to_chunk_code": "HC2-Q2",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q2",
+      "to_chunk_code": "HC2-I4",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-I4",
+      "to_chunk_code": "HC2-Q4",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q4",
+      "to_chunk_code": "HC2-I4",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-I4",
+      "to_chunk_code": "HC2-Q5",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q5",
+      "to_chunk_code": "HC2-I4",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-I5",
+      "to_chunk_code": "HC2-Q4",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q4",
+      "to_chunk_code": "HC2-I5",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-J1",
+      "to_chunk_code": "HC2-Q3",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q3",
+      "to_chunk_code": "HC2-J1",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-J2",
+      "to_chunk_code": "HC2-Q3",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q3",
+      "to_chunk_code": "HC2-J2",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-J3",
+      "to_chunk_code": "HC2-Q3",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q3",
+      "to_chunk_code": "HC2-J3",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-K1",
+      "to_chunk_code": "HC2-Q6",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q6",
+      "to_chunk_code": "HC2-K1",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-K2",
+      "to_chunk_code": "HC2-Q6",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q6",
+      "to_chunk_code": "HC2-K2",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-K3",
+      "to_chunk_code": "HC2-Q2",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q2",
+      "to_chunk_code": "HC2-K3",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-K3",
+      "to_chunk_code": "HC2-Q3",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q3",
+      "to_chunk_code": "HC2-K3",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-K3",
+      "to_chunk_code": "HC2-Q6",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q6",
+      "to_chunk_code": "HC2-K3",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-K4",
+      "to_chunk_code": "HC2-Q7",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q7",
+      "to_chunk_code": "HC2-K4",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-K5",
+      "to_chunk_code": "HC2-Q8",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q8",
+      "to_chunk_code": "HC2-K5",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-K6",
+      "to_chunk_code": "HC2-Q8",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q8",
+      "to_chunk_code": "HC2-K6",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-K7",
+      "to_chunk_code": "HC2-Q9",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q9",
+      "to_chunk_code": "HC2-K7",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-K8",
+      "to_chunk_code": "HC2-Q4",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q4",
+      "to_chunk_code": "HC2-K8",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-K8",
+      "to_chunk_code": "HC2-Q8",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q8",
+      "to_chunk_code": "HC2-K8",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L1",
+      "to_chunk_code": "HC2-Q10",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q10",
+      "to_chunk_code": "HC2-L1",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L1",
+      "to_chunk_code": "HC2-Q13",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q13",
+      "to_chunk_code": "HC2-L1",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L2",
+      "to_chunk_code": "HC2-Q10",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q10",
+      "to_chunk_code": "HC2-L2",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L2",
+      "to_chunk_code": "HC2-Q11",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q11",
+      "to_chunk_code": "HC2-L2",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L2",
+      "to_chunk_code": "HC2-Q12",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q12",
+      "to_chunk_code": "HC2-L2",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L3",
+      "to_chunk_code": "HC2-Q10",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q10",
+      "to_chunk_code": "HC2-L3",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L3",
+      "to_chunk_code": "HC2-Q11",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q11",
+      "to_chunk_code": "HC2-L3",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L3",
+      "to_chunk_code": "HC2-Q12",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q12",
+      "to_chunk_code": "HC2-L3",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L3",
+      "to_chunk_code": "HC2-Q13",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q13",
+      "to_chunk_code": "HC2-L3",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L4",
+      "to_chunk_code": "HC2-Q11",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q11",
+      "to_chunk_code": "HC2-L4",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L4",
+      "to_chunk_code": "HC2-Q12",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q12",
+      "to_chunk_code": "HC2-L4",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L5",
+      "to_chunk_code": "HC2-Q10",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q10",
+      "to_chunk_code": "HC2-L5",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L6",
+      "to_chunk_code": "HC2-Q10",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q10",
+      "to_chunk_code": "HC2-L6",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L6",
+      "to_chunk_code": "HC2-Q11",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q11",
+      "to_chunk_code": "HC2-L6",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L6",
+      "to_chunk_code": "HC2-Q12",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q12",
+      "to_chunk_code": "HC2-L6",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L7",
+      "to_chunk_code": "HC2-Q10",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q10",
+      "to_chunk_code": "HC2-L7",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L7",
+      "to_chunk_code": "HC2-Q11",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q11",
+      "to_chunk_code": "HC2-L7",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L7",
+      "to_chunk_code": "HC2-Q12",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q12",
+      "to_chunk_code": "HC2-L7",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L8",
+      "to_chunk_code": "HC2-Q13",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q13",
+      "to_chunk_code": "HC2-L8",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L9",
+      "to_chunk_code": "HC2-Q13",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q13",
+      "to_chunk_code": "HC2-L9",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L10",
+      "to_chunk_code": "HC2-Q13",
+      "link_type": "related_qa",
+      "strength": "primary",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q13",
+      "to_chunk_code": "HC2-L10",
+      "link_type": "related_notes",
+      "strength": "primary",
+      "reason": "Reciprocal link to official Notes chunk."
+    },
+    {
+      "from_chunk_code": "HC2-L11",
+      "to_chunk_code": "HC2-Q10",
+      "link_type": "related_qa",
+      "strength": "supporting",
+      "reason": "Editorial topic match; verify against exact official Notes and Q&A."
+    },
+    {
+      "from_chunk_code": "HC2-Q10",
+      "to_chunk_code": "HC2-L11",
+      "link_type": "related_notes",
+      "strength": "supporting",
+      "reason": "Reciprocal link to official Notes chunk."
+    }
+  ]
+}

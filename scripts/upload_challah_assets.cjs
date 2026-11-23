@@ -38,9 +38,12 @@ async function main() {
   const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
   const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) throw new Error("Missing the app's public Supabase configuration.");
-  const directory = path.join(root, "tmp/shiur-import-preview/challah-part1/import");
+  const part = process.argv.includes("--part=2") ? 2 : 1;
+  if (process.argv.slice(2).some(arg => arg !== "--part=2")) throw new Error("Usage: node scripts/upload_challah_assets.cjs [--part=2]");
+  const directory = path.join(root, "tmp/shiur-import-preview/challah-part" + part + "/import");
   const manifest = JSON.parse(fs.readFileSync(path.join(directory, "manifest.json"), "utf8"));
   if (manifest.program !== "winter-5787" || manifest.bucket !== "official-learning-materials") throw new Error("Unexpected asset manifest.");
+  if (part === 2 && manifest.workbook !== "Hafrashas Challah Part 2") throw new Error("Unexpected Part 2 workbook.");
   for (const asset of manifest.assets) {
     const file = path.resolve(directory, asset.file);
     if (!file.startsWith(directory + path.sep)) throw new Error("Invalid local asset path.");
@@ -48,7 +51,7 @@ async function main() {
     if (hash !== asset.sha256 || asset.storagePath !== "sha256/" + path.basename(file)) throw new Error("Asset checksum mismatch.");
   }
   console.log("Target:", url);
-  console.log("Winter 5787 official assets:", manifest.assets.length, "Total bytes:", manifest.bytes);
+  console.log("Winter 5787 Part " + part + " official assets:", manifest.assets.length, "Total bytes:", manifest.bytes);
   let rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const email = (await rl.question("Global Admin email: ")).trim();
   rl.close();

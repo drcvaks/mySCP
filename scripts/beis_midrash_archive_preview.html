@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Beis Midrash | Local archive preview</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f4f6fa;color:#171f34;font:15px/1.5 system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid #dce3ed} header div,main{max-width:1040px;margin:auto;padding:16px}
+h1,h2,h3,p{margin:0 0 8px} h1{font:700 26px Georgia,serif;color:#062a72} h2{font-size:20px} h3{font-size:15px}
+button,select,input{font:inherit} button,select,input[type=search]{border:1px solid #b9c8df;border-radius:7px;background:#fff;color:#062a72;padding:8px 12px}
+button{cursor:pointer;font-weight:650} button:hover,.thread:hover{border-color:#2856ab} button[aria-pressed=true],button.primary{background:#062a72;color:white}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar{margin:14px 0}.toolbar input{flex:1;min-width:150px}
+.notice{background:#fff4d5;border:1px solid #e4bf60;border-radius:7px;padding:10px 12px;margin-bottom:12px}
+.muted{color:#495b76;font-size:13px}.badge{display:inline-block;background:#eaf0fa;color:#062a72;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:650}
+.thread,article{display:block;width:100%;text-align:start;padding:14px;background:#fff;border:1px solid #dce3ed;border-radius:8px;margin:10px 0;color:#171f34;overflow-wrap:anywhere}
+.thread strong{font-size:16px;display:block;margin:4px 0}.thread span[dir=auto]{display:block;font-weight:400}
+.section{padding-top:12px;margin-top:12px;border-top:1px solid #dce3ed} li{margin-bottom:4px} ul,ol{padding-inline-start:22px}
+.timeline li{padding:8px 0;border-bottom:1px solid #e9edf4}.timeline p{white-space:pre-wrap;margin:3px 0 0}
+summary{cursor:pointer;font-weight:650} :focus-visible{outline:2px solid #2761bd;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+<header><div><p class="muted">mySCP / Rabbi Hub</p><h1>Beis Midrash</h1><span class="badge">Winter 5787</span> <span class="badge">Hafrashas Challah</span></div></header>
+<main>
+<p class="notice"><strong>Local draft preview.</strong> Nothing is published. Curated WhatsApp summaries are not official SCP psak.</p>
+<section id="browse">
+  <div class="row" id="boards" aria-label="Discussion areas"></div>
+  <div class="row toolbar"><input id="search" type="search" placeholder="Search discussions or material codes" aria-label="Search discussions"><select id="filter" aria-label="Discussion category"></select></div>
+  <p class="muted" id="count" aria-live="polite"></p>
+  <div id="list"></div>
+</section>
+<section id="detail" hidden></section>
+<details class="section">
+  <summary>Import and attribution review</summary>
+  <p id="audit"></p>
+  <p class="muted">Material matches are checked against the repository import catalog, not live Supabase. Original source timestamps are shown without a timezone.</p>
+  <p class="muted">Phone numbers are kept in the restricted source archive for later matching. Before sharing transcripts, review the wording and verify attribution and permission.</p>
+</details>
+</main>
+<script>
+const data = /* PREVIEW_DATA */;
+const $ = id => document.getElementById(id);
+const labels = {notes:"Official Notes",qa:"Official Questions",torah:"Other Learning Questions",teaching:"Teaching & Chaburah",resources:"Resources & Materials"};
+const boards = {message:"Message Board",resources:labels.resources,teaching:labels.teaching,all:"All Areas"};
+let board = "message", previousKey;
+function append(parent, tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (cls) node.className = cls;
+  parent.append(node);
+  return node;
+}
+function natural(parent, tag, text, cls) {
+  const node = append(parent, tag, text, cls);
+  node.dir = "auto";
+  return node;
+}
+function renderList() {
+  const term = $("search").value.trim().toLowerCase();
+  const isCode = /^hc\d+-[a-z]\d+$/.test(term);
+  const group = $("filter").value;
+  const rows = data.topics.filter(t => (board === "all" || (board === "message" ? ["torah","notes"].includes(t.category) : t.category === board))
+    && (!group || t.category === group)
+    && (isCode ? t.links.some(l=>l.code.toLowerCase()===term)
+      : [t.key,t.title,t.summary,...t.takeaways,...t.timeline.flatMap(m=>[m.sender,m.original]),...t.links.map(l=>l.code)].join(" ").toLowerCase().includes(term)));
+  $("count").textContent = rows.length + " of " + data.stats.topics + " discussions";
+  $("list").replaceChildren();
+  if (!rows.length) append($("list"),"p","No discussions match these filters.");
+  for (const t of rows) {
+    const card = append($("list"),"button",null,"thread");
+    card.id = t.key;
+    append(card,"span",labels[t.category],"badge");
+    natural(card,"strong",t.title);
+    natural(card,"span",t.summary);
+    append(card,"span",t.timeline.length + " source messages | Open discussion","muted");
+    card.onclick = () => { previousKey = t.key; openTopic(t); };
+  }
+}
+function setBoard(key) {
+  board = key;
+  for (const b of $("boards").children) b.setAttribute("aria-pressed",String(b.dataset.board === key));
+  const filter = $("filter");
+  filter.replaceChildren();
+  append(filter,"option","All Topics").value = "";
+  if (key === "all" || key === "message") {
+    for (const c of key === "all" ? ["notes","torah","resources","teaching"] : ["notes","torah"])
+      append(filter,"option",labels[c]).value = c;
+  }
+  filter.hidden = filter.options.length < 2;
+  renderList();
+}
+function openTopic(t) {
+  $("browse").hidden = true;
+  const detail = $("detail");
+  detail.hidden = false;
+  detail.replaceChildren();
+  const back = append(detail,"button","Back to Discussions","primary");
+  back.onclick = () => {
+    detail.hidden = true;
+    detail.replaceChildren();
+    $("browse").hidden = false;
+    $(previousKey)?.focus();
+  };
+  const article = append(detail,"article");
+  append(article,"span",labels[t.category],"badge");
+  natural(article,"h2",t.title);
+  append(article,"p",t.key + " | Curated WhatsApp archive | Draft","muted");
+  natural(article,"p",t.summary);
+  if (t.takeaways.length) {
+    append(article,"h3","Discussion takeaways","section");
+    const ul = append(article,"ul");
+    for (const item of t.takeaways) natural(ul,"li",item);
+  }
+  append(article,"h3","Suggested official material","section");
+  if (!t.links.length) append(article,"p","No material links proposed.");
+  for (const l of t.links) {
+    const row = append(article,"div",null,"row");
+    append(row,"span",labels[l.type] + " " + l.code.replace(/^HC1-/,""),"badge");
+    natural(row,"span",l.title);
+    if (!l.match || !l.compatible) append(row,"span",l.match ? "Cross-category link needs review" : "Not found in local catalog","muted");
+  }
+  if (t.resources.length) {
+    append(article,"h3","Resources to review","section");
+    for (const r of t.resources) append(article,"p",[r.host,r.status].filter(Boolean).join(" | "));
+  }
+  const conversation = append(article,"details",null,"section");
+  const toggle = append(conversation,"summary","Expand Conversation (" + t.timeline.length + " messages)");
+  conversation.ontoggle = () => {
+    toggle.textContent = (conversation.open ? "Collapse" : "Expand") + " Conversation (" + t.timeline.length + " messages)";
+  };
+  append(conversation,"p","Original WhatsApp messages in chronological order. Sender labels come from the archive and are not verified mySCP accounts. Private details may be redacted.","muted");
+  const list = append(conversation,"ol",null,"timeline");
+  for (const m of t.timeline) {
+    const li = append(list,"li");
+    const meta = append(li,"div",null,"row");
+    natural(meta,"strong",m.sender);
+    append(meta,"span",m.time.replace("T"," "),"muted");
+    if (m.missingMedia) append(li,"span","Attachment missing","badge");
+    natural(li,"p",m.original || "Original text unavailable.");
+  }
+  back.focus();
+  window.scrollTo(0,0);
+}
+for (const [key,label] of Object.entries(boards)) {
+  const button = append($("boards"),"button",label);
+  button.dataset.board = key;
+  button.onclick = () => setBoard(key);
+}
+$("search").oninput = renderList;
+$("filter").onchange = renderList;
+const s = data.stats;
+$("audit").textContent = s.topics+" topics, "+s.messages+" source references; "+s.notes+" Notes and "+s.qa+
+  " Q&A references matched locally, "+s.unmatched+" unmatched. "+s.missingOriginals+" missing originals; "+
+  s.missingMedia+" omitted attachments; "+s.resources+" resource references ("+s.invalidUrls+" missing or invalid URLs).";
+setBoard("message");
+</script>
+</html>

@@ -136,7 +136,7 @@ export default function ShiurBuilderScreen() {
   const previewSection = previewSectionKey ? materialSections.find((section) => section.key === previewSectionKey) : undefined;
   const previewNavigationChunks = previewChunkListIds
     ? previewChunkListIds.map((id) => chunkById.get(id)).filter((chunk): chunk is ContentChunk => Boolean(chunk))
-    : filteredChunks;
+    : materialSections.flatMap((section) => section.chunks);
   const previewChunkIndex = previewChunkId ? previewNavigationChunks.findIndex((chunk) => chunk.id === previewChunkId) : -1;
   const previousPreviewChunk = previewChunkIndex > 0 ? previewNavigationChunks[previewChunkIndex - 1] : undefined;
   const nextPreviewChunk =
@@ -1780,7 +1780,14 @@ function groupChunksBySection(chunks: ContentChunk[]) {
     });
   });
 
-  return Array.from(sectionMap.values()).map((section) => ({
+  return Array.from(sectionMap.values()).sort((a, b) => {
+    const left = a.chunks[0];
+    const right = b.chunks[0];
+    const compare = (first: string, second: string) => first.localeCompare(second, "en", { numeric: true, sensitivity: "base" });
+    return compare(left.programId ?? SUMMER_PROGRAM, right.programId ?? SUMMER_PROGRAM) ||
+      compare(left.workbookTitle, right.workbookTitle) ||
+      compare(sectionCodeForChunk(left), sectionCodeForChunk(right));
+  }).map((section) => ({
     ...section,
     chunks: section.chunks.sort((a, b) => a.sortOrder - b.sortOrder)
   }));
@@ -1825,7 +1832,7 @@ function sectionTitleForChunk(chunk: ContentChunk) {
     const label = hebrewSectionLabels[sectionCode] ?? sectionCode;
     return `${chunk.sourceType === "qa" ? "שאלות ותשובות - " : ""}סעיף ${label}${chunk.sectionTitle && chunk.sectionTitle !== label ? ` - ${chunk.sectionTitle}` : ""}`;
   }
-  if (chunk.sourceType === "qa") return chunk.programId !== SUMMER_PROGRAM && /^[A-G]$/i.test(chunk.sectionKey)
+  if (chunk.sourceType === "qa") return chunk.programId !== SUMMER_PROGRAM && /^[A-Z]$/i.test(chunk.sectionKey)
     ? `Q&A - Section ${sectionCode} - ${chunk.sectionTitle}` : `Q&A - ${chunk.workbookTitle}`;
   if (chunk.sourceType === "source") return chunk.sectionTitle || "Source Sheets";
   return `Section ${sectionCode} - ${chunk.sectionTitle}`;
@@ -1833,7 +1840,7 @@ function sectionTitleForChunk(chunk: ContentChunk) {
 
 function sectionCodeForChunk(chunk: ContentChunk) {
   const sectionCodeMatch = chunk.chunkCode.match(/^95-([A-Z])/);
-  if (chunk.sourceType === "qa") return chunk.programId !== SUMMER_PROGRAM && /^[A-G]$/i.test(chunk.sectionKey)
+  if (chunk.sourceType === "qa") return chunk.programId !== SUMMER_PROGRAM && /^[A-Z]$/i.test(chunk.sectionKey)
     ? chunk.sectionKey.toUpperCase() : "Q&A";
   if (chunk.sourceType === "source") return chunk.sectionKey.toUpperCase() || "Sources";
   return sectionCodeMatch?.[1] ?? chunk.sectionKey.toUpperCase();

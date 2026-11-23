@@ -52,7 +52,7 @@ export function renderRichDocument(doc: RichContentDocument) {
   return '<div class="rich-document" lang="' + (rtl ? 'he' : 'en') + '" dir="' + (rtl ? 'rtl' : 'ltr') + '" style="font-family:Arial,sans-serif;line-height:1.7;letter-spacing:0">' +
     doc.blocks.map((block) => blockHtml(block)).join("") +
     (doc.footnotes.length ? '<section style="border-top:1px solid #cbd5e1;padding-top:12px;margin-top:16px"><strong style="font-size:0.8em">' + (rtl ? 'הערות שוליים' : 'Source Notes') + '</strong>' +
-      doc.footnotes.map((note) => '<div style="display:flex;gap:8px;margin-top:8px"><span style="min-width:28px;direction:ltr;font-size:0.8em">[' +
+      doc.footnotes.map((note) => '<div style="display:flex;gap:8px;margin-top:8px"><span style="min-width:30px;flex-shrink:0;white-space:nowrap;direction:ltr;font-size:0.8em">[' +
         note.id + ']</span><div style="flex:1;min-width:0">' + note.blocks.map((block) => blockHtml(block, true)).join("") + "</div></div>").join("") + "</section>" : "") +
     "</div>";
 }

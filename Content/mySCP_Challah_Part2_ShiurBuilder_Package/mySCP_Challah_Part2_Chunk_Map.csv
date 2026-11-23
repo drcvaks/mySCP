@@ -1,0 +1,45 @@
+﻿chunk_code,source_type,section_key,chunk_title,paragraph_range,difficulty,estimated_minutes,official_shiur_number,related_qa,related_notes,question_number,chunk_summary
+HC2-H1,notes,H,Three ways grains can combine,1–9,Core,6,5,"HC2-Q1, HC2-Q2, HC2-Q3",,,Three ways grains can combine
+HC2-H2,notes,H,"Mishnayos, Yerushalmi and Tosafos",10–14,Advanced,7,5,"HC2-Q1, HC2-Q2, HC2-Q3",,,"Mishnayos, Yerushalmi and Tosafos"
+HC2-H3,notes,H,Practical grain compatibility rules,15–19,Core,7,5,"HC2-Q1, HC2-Q2, HC2-Q3",,,Practical grain compatibility rules
+HC2-H4,notes,H,Five-grain compatibility chart and memory analogy,20–25,Practical,5,5,"HC2-Q2, HC2-Q3",,,Five-grain compatibility chart and memory analogy
+HC2-I1,notes,I,Joining small batches: neshichah and basket,26–32,Core,6,5,"HC2-Q2, HC2-Q4, HC2-Q5",,,Joining small batches: neshichah and basket
+HC2-I2,notes,I,Makpid and Shulchan Aruch framework,33–35,Core,6,5,"HC2-Q2, HC2-Q4",,,Makpid and Shulchan Aruch framework
+HC2-I3,notes,I,Cloth covering: Semak vs Maharil,36–37,Advanced,6,5,"HC2-Q5, HC2-Q6",,,Cloth covering: Semak vs Maharil
+HC2-I4,notes,I,Three conditions to combine small batches,38–45,Core,6,5,"HC2-Q2, HC2-Q4, HC2-Q5",,,Three conditions to combine small batches
+HC2-I5,notes,I,Neighbor delivery and other examples,46–47,Practical,5,5,HC2-Q4,,,Neighbor delivery and other examples
+HC2-J1,notes,J,Combining two full-shiur batches in one room,48–52,Core,6,6,HC2-Q3,,,Combining two full-shiur batches in one room
+HC2-J2,notes,J,"Rama, Shach and Taz on makpid",53–54,Advanced,6,6,HC2-Q3,,,"Rama, Shach and Taz on makpid"
+HC2-J3,notes,J,Comparison chart and practical cases,55–57,Practical,6,6,HC2-Q3,,,Comparison chart and practical cases
+HC2-K1,notes,K,Matzah: post-baking joining and touching,58–65,Core,7,6,HC2-Q6,,,Matzah: post-baking joining and touching
+HC2-K2,notes,K,Three methods to combine matzah boxes,66–70,Practical,8,6,HC2-Q6,,,Three methods to combine matzah boxes
+HC2-K3,notes,K,Mixed-flour and separate-batch examples,71–78,Practical,7,6,"HC2-Q2, HC2-Q3, HC2-Q6",,,Mixed-flour and separate-batch examples
+HC2-K4,notes,K,Do freezers and freezer drawers combine challah?,79–84,Practical,7,6,HC2-Q7,,,Do freezers and freezer drawers combine challah?
+HC2-K5,notes,K,Plastic bags and joining after baking,85–88,Practical,5,6,HC2-Q8,,,Plastic bags and joining after baking
+HC2-K6,notes,K,Individually wrapped challahs inside a box,89–91,Practical,4,6,HC2-Q8,,,Individually wrapped challahs inside a box
+HC2-K7,notes,K,Does a car or trunk count as a kli?,92–93,Practical,3,6,HC2-Q9,,,Does a car or trunk count as a kli?
+HC2-K8,notes,K,"Makpid: different doughs, toppings and braiding",94–97,Advanced,7,6,"HC2-Q4, HC2-Q8",,,"Makpid: different doughs, toppings and braiding"
+HC2-L1,notes,L,"Splitting dough: Mishnah, Meiri and S A",99–104,Core,7,7,"HC2-Q10, HC2-Q13",,,"Splitting dough: Mishnah, Meiri and S A"
+HC2-L2,notes,L,Why does ordinary challah baking require hafrasha?,105–108,Core,6,7,"HC2-Q10, HC2-Q11, HC2-Q12",,,Why does ordinary challah baking require hafrasha?
+HC2-L3,notes,L,"Four approaches: Levush, Maadanei Melech, Beis Ephraim, Chazon Ish",109–112,Advanced,9,7,"HC2-Q10, HC2-Q11, HC2-Q12, HC2-Q13",,,"Four approaches: Levush, Maadanei Melech, Beis Ephraim, Chazon Ish"
+HC2-L4,notes,L,Comparing the four views: freeze half or bake cake,113–115,Advanced,6,7,"HC2-Q11, HC2-Q12",,,Comparing the four views: freeze half or bake cake
+HC2-L5,notes,L,Giving challah away versus freezing baked challah,116–119,Advanced,8,7,HC2-Q10,,,Giving challah away versus freezing baked challah
+HC2-L6,notes,L,Practical rulings and bracha disagreements,120–126,Core,8,7,"HC2-Q10, HC2-Q11, HC2-Q12",,,Practical rulings and bracha disagreements
+HC2-L7,notes,L,Four-opinion halachic decision chart,127–130,Practical,5,7,"HC2-Q10, HC2-Q11, HC2-Q12",,,Four-opinion halachic decision chart
+HC2-L8,notes,L,Communal challah bakes and school programs,131–138,Practical,7,7,HC2-Q13,,,Communal challah bakes and school programs
+HC2-L9,notes,L,Gan: baked distribution versus raw dough,139–141,Practical,6,7,HC2-Q13,,,Gan: baked distribution versus raw dough
+HC2-L10,notes,L,Ownership workaround and final guidance for communal bakes,142–144,Practical,7,7,HC2-Q13,,,Ownership workaround and final guidance for communal bakes
+HC2-L11,notes,L,Commercial bakery and ordered dough,145–148,Advanced,6,7,HC2-Q10,,,Commercial bakery and ordered dough
+HC2-Q1,qa,Q&A,"You are making healthy challah for Shabbos – 40% spelt, 40% whole wheat, and 20% oats. In total",2–3,Review,,,,"HC2-H1, HC2-H2, HC2-H3",1,
+HC2-Q2,qa,Q&A,"You are having guests for Shabbos who only eat spelt, so you make 1 kg of challah from spelt fl",4–7,Review,,,,"HC2-H1, HC2-H2, HC2-H3, HC2-H4, HC2-I1, HC2-I2, HC2-I4, HC2-K3",2,
+HC2-Q3,qa,Q&A,What if each batch in the previous case contains 1.66 kg? Can you place them next to one anothe,8–9,Review,,,,"HC2-H1, HC2-H2, HC2-H3, HC2-H4, HC2-J1, HC2-J2, HC2-J3, HC2-K3",3,
+HC2-Q4,qa,Q&A,"Mazel Tov! Someone in your building had a baby, and you and two other neighbors volunteered to ",10–11,Review,,,,"HC2-I1, HC2-I2, HC2-I4, HC2-I5, HC2-K8",4,
+HC2-Q5,qa,Q&A,Your frum friend walks into your house and sees you covering all the baked challah with a beach,12–13,Review,,,,"HC2-I1, HC2-I3, HC2-I4",5,
+HC2-Q6,qa,Q&A,"As you take the freshly-baked challah out of the oven, you remember that you were never mafrish",14–16,Review,,,,"HC2-I3, HC2-K1, HC2-K2, HC2-K3",6,
+HC2-Q7,qa,Q&A,"Last Shabbos, only you and your wife were planning to be home, so you used 1 kg of flour to bak",17–18,Review,,,,HC2-K4,7,
+HC2-Q8,qa,Q&A,"Instead of placing the challah in the freezer, you tell your hosts, “I will bring challah to th",19–20,Review,,,,"HC2-K5, HC2-K6, HC2-K8",8,
+HC2-Q9,qa,Q&A,"The plastic bag had a hole, so you decide not to use it. Instead, you just put both batches of ",21–22,Review,,,,HC2-K7,9,
+HC2-Q10,qa,Q&A,Mazel tov! Another family in your building had a baby. Since you were planning on baking challa,23–26,Review,,,,"HC2-L1, HC2-L2, HC2-L3, HC2-L5, HC2-L6, HC2-L7, HC2-L11",10,
+HC2-Q11,qa,Q&A,"Next Shabbos, you decide to make a batch of dough with 1.66 kg of flour; half will be for chall",27–28,Review,,,,"HC2-L2, HC2-L3, HC2-L4, HC2-L6, HC2-L7",11,
+HC2-Q12,qa,Q&A,Are you required to be mafrish challah when you freeze half the batch of dough to be baked next,29–30,Review,,,,"HC2-L2, HC2-L3, HC2-L4, HC2-L6, HC2-L7",12,
+HC2-Q13,qa,Q&A,How do women recite a bracha at a communal challah bake if each person receives less than a shi,31–32,Review,,,,"HC2-L1, HC2-L3, HC2-L8, HC2-L9, HC2-L10",13,

@@ -16,3 +16,6 @@ README.md.bak
 .env.*
 !.env.example
 supabase/.temp/
+/tmp/beis-midrash-archive-preview/
+/tmp/shiur-import-preview/challah-part2/
+/Content/Beis Midrash/mySCP_Challah_Attribution_Complete_Package_v3/

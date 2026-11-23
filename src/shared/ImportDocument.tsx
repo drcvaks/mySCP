@@ -94,7 +94,7 @@ export function ImportDocument({ blocks, footnotes = emptyFootnotes, compactSour
           <Text style={[s.noteHeading, language === "he" && { textAlign: "right", writingDirection: "rtl" }]}>{language === "he" ? "הערות שוליים" : "Source Notes"}</Text>
           {resolved.footnotes.map((note) => (
             <View key={note.id} style={[s.noteRow, language === "he" && { flexDirection: "row-reverse" }]}>
-              <Text style={s.noteMarker}>[{note.id}]</Text>
+              <Text numberOfLines={1} style={s.noteMarker}>[{note.id}]</Text>
               <View style={s.grow}>{note.blocks.map((block, index) => <DocumentBlock key={index} block={block} small />)}</View>
             </View>
           ))}
@@ -158,5 +158,5 @@ const s = StyleSheet.create({
   footnotes: { borderTopWidth: 1, borderTopColor: "#CBD5E1", paddingTop: 14, gap: 12 },
   noteHeading: { fontSize: 13, fontWeight: "700", color: "#475569" },
   noteRow: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
-  noteMarker: { fontSize: 12, lineHeight: 20, color: "#475569", width: 30, writingDirection: "ltr" }
+  noteMarker: { fontSize: 12, lineHeight: 20, color: "#475569", minWidth: 34, flexShrink: 0, writingDirection: "ltr" }
 });
