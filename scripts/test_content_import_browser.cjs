@@ -24,7 +24,7 @@ async function main(){
   try{
     for(const width of [1440,390]){
       const db=await createContentImportDatabase();
-      const context=await browser.newContext({viewport:{width,height:1000},serviceWorkers:"block"});
+      const context=await browser.newContext({viewport:{width,height:width===390?844:1000},serviceWorkers:"block"});
       try{
         await db.query("select set_config('request.jwt.claim.sub',$1,false)",[USER]);await db.exec("set role authenticated");
         await fixture(context,"global_admin");
@@ -68,43 +68,85 @@ async function main(){
         const chooser=page.waitForEvent("filechooser");
         await tool.getByRole("button",{name:"Choose JSON Package",exact:true}).click();
         await (await chooser).setFiles({name:"Challah-Part2.myscp.json",mimeType:"application/json",buffer:raw});
-        await tool.getByRole("button",{name:"HC2-I3",exact:true}).click();
-        await tool.getByText("Cloth covering: Semak vs Maharil",{exact:true}).first().waitFor();
+        assert.equal(await tool.locator("img").count(),0,"Launcher no longer contains the reading pane");
+        await tool.getByRole("button",{name:"Open Review",exact:true}).click();
+        const review=page.getByTestId("content-import-review");
+        await review.getByRole("heading",{name:"Import Review",exact:true}).waitFor();
+        async function selectCloth(){
+          if((await page.viewportSize()).width<760)await review.getByRole("button",{name:"Sections",exact:true}).click();
+          await review.getByRole("button",{name:/^Section I:/}).click();
+          await review.getByRole("button",{name:"View I3: Cloth covering: Semak vs Maharil",exact:true}).click();
+          await review.getByText("Cloth covering: Semak vs Maharil",{exact:true}).first().waitFor();
+        }
+        await selectCloth();
         assert.equal(images.size,0,"Local preview does not upload");
-        assert(await tool.locator("img").count()>0);
-        await tool.getByRole("button",{name:"Save Draft",exact:true}).click();
-        await tool.getByText("Draft saved. Nothing has been added to the official library.",{exact:true}).waitFor();
+        assert(await review.locator("img").count()>0);
+        await review.getByRole("tab",{name:"Full Section",exact:true}).click();
+        assert.equal(await review.getByTestId("import-review-chunk").count(),5);
+        await review.getByRole("tab",{name:"Chunk",exact:true}).click();
+        await review.getByRole("button",{name:"Q5",exact:true}).click();
+        assert.equal(await review.getByRole("tab",{name:/^Q&A/}).getAttribute("aria-selected"),"true");
+        await review.getByRole("button",{name:"I3",exact:true}).click();
+        await review.getByRole("button",{name:"Save Draft",exact:true}).click();
+        await review.getByText("Draft saved. Nothing has been added to the official library.",{exact:true}).waitFor();
+        await page.waitForURL(/\/import-review\?draft=/);
+        const savedUrl=page.url();
+        await page.reload();
+        await review.getByRole("button",{name:"Check Library",exact:true}).click();
+        await selectCloth();
+        assert.equal(page.url(),savedUrl,"Saved drafts reopen directly after refresh");
+        if(width===390){
+          await page.setViewportSize({width:844,height:390});
+          await review.getByTestId("import-review-navigator").waitFor({state:"visible"});
+          assert(await review.getByTestId("import-review-reading").evaluate(el=>el.clientHeight)>=100);
+          await page.screenshot({path:path.join(output,"review-landscape.png")});
+          await page.setViewportSize({width:390,height:844});
+        }
+        assert(await review.getByTestId("import-review-reading").evaluate(el=>el.clientHeight)>=250);
         assert.equal((await db.query("select count(*)::int n from public.content_chunks where chunk_code like 'HC2-%'")).rows[0].n,0);
-        assert(await tool.getByRole("button",{name:"Approve & Import",exact:true}).isDisabled());
-        await tool.getByRole("switch",{name:"I reviewed the text, images and material links"}).click();
+        assert(await review.getByRole("button",{name:"Approve & Import",exact:true}).isDisabled());
+        await review.getByRole("switch",{name:"I reviewed the text, images and material links"}).click();
         if(width===1440){
           page.once("dialog",dialog=>dialog.dismiss());
-          await tool.getByRole("button",{name:"Approve & Import",exact:true}).click();
+          await review.getByRole("button",{name:"Approve & Import",exact:true}).click();
           assert.equal(images.size,0,"Canceled confirmation writes no assets");
           page.once("dialog",dialog=>dialog.accept());
-          await tool.getByRole("button",{name:"Approve & Import",exact:true}).click();
-          await tool.getByText(/Image upload did not complete/).waitFor();
+          await review.getByRole("button",{name:"Approve & Import",exact:true}).click();
+          await review.getByText(/Image upload did not complete/).waitFor();
           assert.equal(images.size,1);
           assert.equal((await db.query("select count(*)::int n from public.content_chunks where chunk_code like 'HC2-%'")).rows[0].n,0);
-          await tool.getByRole("button",{name:"Check Library",exact:true}).click();
+          await review.getByRole("button",{name:"Check Library",exact:true}).click();
         }
-        await tool.getByRole("button",{name:"Approve & Import",exact:true}).waitFor({state:"visible"});
+        await review.getByRole("button",{name:"Approve & Import",exact:true}).waitFor({state:"visible"});
         page.once("dialog",dialog=>dialog.accept());
-        await tool.getByRole("button",{name:"Approve & Import",exact:true}).click();
-        await tool.getByText("Imported 44 chunks and 116 links. Existing material was retained.",{exact:true}).waitFor();
+        await review.getByRole("button",{name:"Approve & Import",exact:true}).click();
+        await review.getByText("Imported 44 chunks and 116 links. Existing material was retained.",{exact:true}).waitFor();
         assert.equal(images.size,6);
         assert.equal((await db.query("select count(*)::int n from public.content_chunks where chunk_code like 'HC2-%'")).rows[0].n,44);
-        assert(await tool.getByRole("button",{name:"Approve & Import",exact:true}).isDisabled());
+        assert(await review.getByRole("button",{name:"Approve & Import",exact:true}).isDisabled());
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-        await tool.screenshot({path:path.join(output,"import-"+width+".png")});
+        await page.screenshot({path:path.join(output,"import-"+width+".png")});
+        await review.getByRole("button",{name:"Global Admin",exact:true}).click();
+        await page.waitForURL(base+"/global-admin");
+        await tool.getByRole("button",{name:"Open Review",exact:true}).last().click();
+        await review.getByRole("button",{name:"Approve & Import",exact:true}).waitFor({state:"visible"});
+        assert(await review.getByRole("button",{name:"Approve & Import",exact:true}).isDisabled());
         assert.deepEqual(errors,[]);
         console.log("PASS: "+width+"px local preview, private draft, reviewer gate, approval, images and real isolated SQL.");
       }finally{await context.close();await db.close();}
     }
-    const context=await browser.newContext();
-    await fixture(context,"participant");page=await context.newPage();await signIn(page);await page.goto(base+"/global-admin");
-    assert.equal(await page.getByTestId("content-library-import").count(),0);
-    await context.close();
+    for(const role of ["participant","local_rabbi"]){
+      const context=await browser.newContext();
+      await fixture(context,role);
+      let privateRequests=0;
+      await context.route("**/rest/v1/rpc/content_library_import",route=>{privateRequests++;return route.abort();});
+      page=await context.newPage();await signIn(page);
+      await page.goto(base+"/import-review?draft=00000000-0000-4000-8000-000000000001");
+      await page.waitForURL(base+"/dashboard");
+      assert.equal(await page.getByTestId("content-import-review").count(),0);
+      assert.equal(privateRequests,0);
+      await context.close();
+    }
   }catch(error){
     if(page&&!page.isClosed())await page.screenshot({path:path.join(output,"failure.png"),fullPage:true}).catch(()=>{});
     throw error;

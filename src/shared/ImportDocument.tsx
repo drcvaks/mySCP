@@ -65,7 +65,7 @@ export { isolateImportSpans } from "./documentContent";
 
 const emptyFootnotes: ImportChunk["footnotes"] = [];
 
-export function ImportDocument({ blocks, footnotes = emptyFootnotes, compactSources = false, language = "en" }: { blocks: ImportBlock[]; footnotes?: ImportChunk["footnotes"]; compactSources?: boolean; language?: "en" | "he" }) {
+export function ImportDocument({ blocks, footnotes = emptyFootnotes, compactSources = false, language = "en", contentPadding = 24 }: { blocks: ImportBlock[]; footnotes?: ImportChunk["footnotes"]; compactSources?: boolean; language?: "en" | "he"; contentPadding?: number }) {
   const document = useMemo<RichContentDocument>(() => ({ version: 1, blocks, footnotes, language }), [blocks, footnotes, language]);
   const [resolved, setResolved] = useState<RichContentDocument | null>(null);
   const [error, setError] = useState("");
@@ -83,11 +83,11 @@ export function ImportDocument({ blocks, footnotes = emptyFootnotes, compactSour
   if (error) return <Text>{error}</Text>;
   if (!resolved) return <Text>Loading material...</Text>;
   if (Platform.OS === "web") {
-    return <View style={[s.page, compactSources && { padding: 0 }]}><div style={{ width: "100%", minWidth: 0, fontSize: 16 }}
+    return <View style={[s.page, { padding: contentPadding }, compactSources && { padding: 0 }]}><div style={{ width: "100%", minWidth: 0, fontSize: 16 }}
       dangerouslySetInnerHTML={{ __html: renderRichDocument(resolved) }} /></View>;
   }
   return (
-    <View style={s.page}>
+    <View style={[s.page, { padding: contentPadding }]}>
       {resolved.blocks.map((block, index) => <DocumentBlock key={index} block={block} />)}
       {resolved.footnotes.length ? (
         <View style={s.footnotes}>

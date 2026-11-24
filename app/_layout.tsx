@@ -5,6 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppStateProvider } from "../src/state/AppState";
 import { AuthStateProvider } from "../src/state/AuthState";
 import { PwaProvider } from "../src/shared/PwaInstall";
+import { ContentImportReviewProvider } from "../src/shared/ContentImportReviewSession";
 
 export default function RootLayout() {
   return (
@@ -12,7 +13,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <AuthStateProvider>
           <AppStateProvider>
-            <PwaProvider><Stack screenOptions={{ headerShown: false }} /></PwaProvider>
+            <PwaProvider><ContentImportReviewProvider><Stack screenOptions={{ headerShown: false }} /></ContentImportReviewProvider></PwaProvider>
             <StatusBar style="dark" />
           </AppStateProvider>
         </AuthStateProvider>
