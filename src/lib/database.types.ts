@@ -391,6 +391,10 @@ export interface Database {
       };
     };
     Functions: {
+      content_library_import: {
+        Args: { action: string; target_id?: string | null; package?: Json; expected_hash?: string | null };
+        Returns: Json;
+      };
       bm_list_threads: { Args: { filters?: Json }; Returns: Json };
       bm_get_thread: { Args: { target_thread_id: string; reply_offset?: number }; Returns: Json };
       bm_list_reports: { Args: Record<string, never>; Returns: Json };

@@ -18,4 +18,7 @@ README.md.bak
 supabase/.temp/
 /tmp/beis-midrash-archive-preview/
 /tmp/shiur-import-preview/challah-part2/
+/tmp/content-import-web/
+/tmp/content-import-cache/
+/tmp/content-import-tests/
 /Content/Beis Midrash/mySCP_Challah_Attribution_Complete_Package_v3/
