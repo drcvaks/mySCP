@@ -91,6 +91,7 @@ export async function buildWordPackage(extraction:WordExtraction,chunks:WordChun
   }
   const rows:ContentPackage["chunks"]=[];
   const ordered=[...chunks].sort((a,b)=>a.kind===b.kind?a.start-b.start:a.kind==="notes"?-1:1);
+  const questionNumbers=new Map(ordered.filter(c=>c.kind==="qa").map((c,i)=>[c.code,i+1]));
   for(const [index,c] of ordered.entries()) {
     const doc=extraction.documents.find(d=>d.kind===c.kind)!;
     const source=wordBlocks(doc,c);
@@ -101,9 +102,13 @@ export async function buildWordPackage(extraction:WordExtraction,chunks:WordChun
     };
     source.forEach(findRefs);
     const blocks:ImportBlock[]=[];
+    // Word may restart its outer list mid-document. Keep sublists and source spans intact.
+    const questionMarker=c.kind==="qa"?source.find(b=>b.paragraph<=c.questionEnd! && b.kind==="list" &&
+      (b as ImportBlock).level===0 && /^\d+[.)]$/.test((b as ImportBlock).marker??"")) as ImportBlock|undefined:undefined;
     let answerMarked=false;
     for(const b of source) {
       const converted=await convert(b);
+      if(b===questionMarker)converted.marker=questionMarker.marker!.replace(/^\d+/,String(questionNumbers.get(c.code)));
       if(c.kind==="qa" && converted.kind!=="image") {
         if(b.paragraph<=c.questionEnd!)converted.kind="question";
         else if(!answerMarked && converted.spans?.some(s=>s.text.trim())) {
@@ -129,6 +134,7 @@ export async function buildWordPackage(extraction:WordExtraction,chunks:WordChun
       chunk_title:c.title,chunk_summary:c.summary.trim()||null,content_markdown:text||"[Official diagram]",
       content_document:{version:1,language:"en",blocks,footnotes,
         ...{provenance:{source_path:doc.source_path,sha256:doc.sha256,paragraph_start:c.start,paragraph_end:c.end,
+          ...(questionMarker?{question_number:questionNumbers.get(c.code),original_question_marker:questionMarker.marker}:{}),
           original_footnote_ids:doc.footnotes.filter(n=>references.has(n.id)).map(n=>({id:n.id,source_id:n.source_id}))}}},
       sort_order:(index+1)*10,official_shiur_number:c.shiur,estimated_minutes:null,difficulty:"core",
       tags:sourceNumbers.map(n=>"source:"+n),source_file_name:doc.filename,source_start_page:null,source_end_page:null,is_selectable:true});

@@ -76,6 +76,10 @@ async function main() {
         await review.getByRole("button",{name:"Save Draft",exact:true}).click();
         await review.getByText("Draft saved. Nothing has been added to the official library.",{exact:true}).waitFor();
         assert.equal(savedPackage.chunks.length,19);assert.equal(savedPackage.links.length,2);
+        savedPackage.chunks.filter(c=>c.source_type==="qa").forEach((c,i)=>{
+          const marker=c.content_document.blocks.find(b=>b.kind==="question" && /^\d+[.)]$/.test(b.marker??""));
+          assert.equal(marker.marker,(i+1)+")");
+        });
         assert.equal(savedPackage.chunks.filter(c=>c.source_type==="notes").reduce((n,c)=>n+c.content_document.footnotes.length,0),29);
         const tables=savedPackage.assets.filter(a=>a.contentType==="image/png").filter(a=>
           savedPackage.chunks.some(c=>c.content_document.blocks.some(b=>b.storagePath===a.storagePath&&b.alt.startsWith("Official table"))));

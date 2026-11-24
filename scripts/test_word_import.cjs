@@ -32,6 +32,21 @@ async function main() {
     tables++;return {kind:"image",paragraph:table.paragraph,alt:"Test table",uri:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",width:1,height:1};
   });
   assert.equal(tables,3);assert.equal(pkg.chunks.length,18);assert.equal(pkg.links.length,2);
+  const questions=pkg.chunks.filter(c=>c.source_type==="qa");
+  assert.equal(questions.length,13);
+  questions.forEach((c,i)=>{
+    const marker=c.content_document.blocks.find(b=>b.kind==="question" && /^\d+[.)]$/.test(b.marker??""));
+    assert.equal(marker.marker,(i+1)+")","Question numbering must continue through Word list restarts");
+  });
+  assert.equal(questions[5].content_document.provenance.original_question_marker,"1)");
+  assert.equal(questions[5].content_document.provenance.question_number,6);
+  const nested=structuredClone(data),q6=nested.proposals.find(c=>c.code.endsWith("-Q6"));
+  const unit=nested.documents.find(d=>d.kind==="qa").units.find(u=>u.paragraph===q6.questionEnd);
+  unit.blocks.push({kind:"list",paragraph:q6.questionEnd,level:1,marker:"1)",spans:[{text:"Numbered subpart"}]});
+  const nestedPkg=await word.buildWordPackage(nested,nested.proposals,[],async table=>({
+    kind:"image",paragraph:table.paragraph,alt:"Test table",
+    uri:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",width:1,height:1}));
+  assert.equal(nestedPkg.chunks.find(c=>c.chunk_code.endsWith("-Q6")).content_document.blocks.find(b=>b.level===1).marker,"1)");
   assert.equal(pkg.chunks.slice(0,5).reduce((n,c)=>n+c.content_document.footnotes.length,0),29);
   assert.equal(JSON.stringify(data),original,"Building a package must not mutate extracted source");
   assert(pkg.chunks.every(c=>c.official_shiur_number===null));
