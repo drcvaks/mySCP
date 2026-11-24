@@ -7,9 +7,15 @@
     { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ],
+  "functions": {
+    "api/word-import.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{Content/**,tmp/**,app/**,src/**,assets/**,public/**,supabase/**,dist/**,Scraper/**,scripts/*.cjs,scripts/*.js,scripts/test_*.py,scripts/build_*.py,scripts/prepare_*.py,**/*.docx,**/*.pdf,**/*.csv,**/*.zip,**/*.exe,**/*.png,**/*.jpg,**/*.txt.bak}"
+    }
+  },
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api(?:/|$)).*)",
       "destination": "/"
     }
   ]

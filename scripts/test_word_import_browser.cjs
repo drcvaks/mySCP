@@ -1,0 +1,110 @@
+// Synthetic authentication and intercepted Supabase only; no live project writes.
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),http=require("node:http");
+const {chromium}=require("../tmp/webkit-tests/node_modules/playwright");
+const {createContentImportDatabase}=require("./content_import_test_fixture.cjs");
+const {USER}=require("./test_learning_programs.cjs");
+async function main() {
+  const root=path.resolve("tmp/content-import-web"),output=path.resolve("tmp/word-import-tests");
+  fs.mkdirSync(output,{recursive:true});
+  const server=http.createServer((req,res)=>{
+    let file=path.resolve(root,"."+new URL(req.url,"http://localhost").pathname);
+    if(!file.startsWith(root+path.sep))return res.writeHead(403).end();
+    if(!fs.existsSync(file)||!fs.statSync(file).isFile())file=path.join(root,"index.html");
+    const type={".js":"application/javascript",".html":"text/html",".ttf":"font/ttf",".png":"image/png"}[path.extname(file)]||"application/octet-stream";
+    res.writeHead(200,{"Content-Type":type,"Cache-Control":"no-store"});fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(r=>server.listen(0,"127.0.0.1",r));
+  const base="http://localhost:"+server.address().port;
+  process.env.MYSCP_TEST_URL=base;
+  const {fixture,signIn}=require("./test_mobile_webkit.cjs");
+  const browser=await chromium.launch({channel:"msedge",headless:true});
+  try {
+    for(const width of [1440,390]) {
+      const db=await createContentImportDatabase(),context=await browser.newContext({viewport:{width,height:width===390?844:1000},serviceWorkers:"block"});
+      try {
+        await db.query("select set_config('request.jwt.claim.sub',$1,false)",[USER]);await db.exec("set role authenticated");
+        await fixture(context,"global_admin");
+        const headers={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*","content-type":"application/json"};
+        let sources=0,savedPackage=null;
+        await context.route("**/storage/v1/object/official-import-sources/**",async route=>{
+          if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
+          assert.equal(route.request().method(),"POST");
+          assert.match(route.request().url(),/\/00000000-0000-4000-8000-000000000010\/[a-f0-9-]+\/(notes|qa)\.docx$/);
+          sources++;await route.fulfill({status:200,headers,body:'{"Key":"private-source"}'});
+        });
+        await context.route("**/api/word-import",async route=>{
+          assert.equal(sources,2);assert.match(route.request().headers().authorization,/^Bearer /);
+          const input=route.request().postDataJSON();
+          assert.equal(input.code_prefix,width===1440?"WORDTEST":"");assert.equal(input.program_id,"winter-5787");
+          await route.fulfill({status:200,headers,body:fs.readFileSync("tmp/word-extraction.json","utf8")});
+        });
+        await context.route("**/rest/v1/rpc/content_library_import",async route=>{
+          if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
+          const a=route.request().postDataJSON();
+          assert.notEqual(a.action,"approve","Word import never approves automatically");
+          if(a.package)savedPackage=a.package;
+          try {
+            const result=(await db.query("select public.content_library_import($1,$2,$3::jsonb,$4) result",
+              [a.action,a.target_id,a.package?JSON.stringify(a.package):null,a.expected_hash])).rows[0].result;
+            await route.fulfill({status:200,headers,body:JSON.stringify(result)});
+          }catch(e){await route.fulfill({status:400,headers,body:JSON.stringify({message:e.message})});}
+        });
+        const page=await context.newPage();page.setDefaultTimeout(20000);
+        const errors=[];page.on("pageerror",e=>errors.push(e.message));
+        await signIn(page);await page.goto(base+"/global-admin");
+        await page.getByRole("button",{name:"Import Word Documents",exact:true}).click();
+        await page.getByRole("heading",{name:"Word Import",exact:true}).waitFor();
+        await page.getByLabel("Packet Title",{exact:true}).fill("Word Import Test");
+        if(width===1440)await page.getByLabel("Packet Code",{exact:true}).fill("WORDTEST");
+        const folder="Content/Hafrashas Challah Part 2/Hafrashas Challah Part 2";
+        await page.getByLabel("Notes (.docx)",{exact:true}).setInputFiles(path.join(folder,fs.readdirSync(folder).find(n=>n.startsWith("Notes")&&n.endsWith(".docx"))));
+        await page.getByLabel("Q&A (.docx, optional)",{exact:true}).setInputFiles(path.join(folder,fs.readdirSync(folder).find(n=>n.startsWith("Q&A")&&n.endsWith(".docx"))));
+        await page.getByRole("button",{name:"Extract Word",exact:true}).click();
+        await page.getByText("Private extraction ready. No official content has been imported.",{exact:true}).waitFor();
+        assert.equal(await page.getByLabel("Packet Code",{exact:true}).inputValue(),"WORDTEST");
+        await page.getByLabel("Split before paragraph",{exact:true}).fill("5");
+        await page.getByRole("button",{name:"Split",exact:true}).click();
+        await page.getByRole("navigation",{name:"Proposed chunks"}).getByRole("button",{name:/WORDTEST-H1_2/}).click();
+        await page.getByLabel("Chunk code",{exact:true}).fill("WORDTEST-H2");
+        await page.getByLabel("WORDTEST-Q1 · Question 1",{exact:true}).check();
+        assert(await page.getByRole("button",{name:"Open Import Review",exact:true}).isEnabled());
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+        await page.screenshot({path:path.join(output,"word-editor-"+width+".png"),fullPage:true});
+        await page.getByRole("button",{name:"Open Import Review",exact:true}).click();
+        const review=page.getByTestId("content-import-review");
+        await review.getByRole("heading",{name:"Import Review",exact:true}).waitFor({timeout:60000});
+        await review.getByRole("button",{name:"Save Draft",exact:true}).click();
+        await review.getByText("Draft saved. Nothing has been added to the official library.",{exact:true}).waitFor();
+        assert.equal(savedPackage.chunks.length,19);assert.equal(savedPackage.links.length,2);
+        assert.equal(savedPackage.chunks.filter(c=>c.source_type==="notes").reduce((n,c)=>n+c.content_document.footnotes.length,0),29);
+        const tables=savedPackage.assets.filter(a=>a.contentType==="image/png").filter(a=>
+          savedPackage.chunks.some(c=>c.content_document.blocks.some(b=>b.storagePath===a.storagePath&&b.alt.startsWith("Official table"))));
+        assert.equal(tables.length,3);
+        for(const [i,a] of tables.entries()) {
+          const pixels=await page.evaluate(async asset=>{
+            const img=new Image();img.src="data:"+asset.contentType+";base64,"+asset.base64;await img.decode();
+            const canvas=document.createElement("canvas");canvas.width=img.width;canvas.height=img.height;
+            const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0);const p=ctx.getImageData(0,0,img.width,img.height).data;
+            let ink=0;for(let n=0;n<p.length;n+=4)if(p[n]<200&&p[n+1]<200&&p[n+2]<200&&p[n+3]>0)ink++;
+            return {width:img.width,height:img.height,ink};
+          },a);
+          assert(pixels.width>=900 && pixels.height>30 && pixels.ink>1000,"Rasterized table must contain visible text/graphics");
+          fs.writeFileSync(path.join(output,"table-"+i+".png"),Buffer.from(a.base64,"base64"));
+        }
+        fs.writeFileSync(path.join(output,"generated-package.json"),JSON.stringify(savedPackage));
+        assert.equal((await db.query("select count(*)::int n from public.content_chunks where chunk_code like 'WORDTEST-%'")).rows[0].n,0);
+        assert.deepEqual(errors,[]);
+        await page.screenshot({path:path.join(output,"word-review-"+width+".png")});
+        console.log("PASS: "+width+"px Word upload, split/link edits, nonblank tables, private saved review and no publication.");
+      }finally{await context.close();await db.close();}
+    }
+    for(const role of ["participant","local_rabbi"]) {
+      const context=await browser.newContext();await fixture(context,role);
+      const page=await context.newPage();await signIn(page);await page.goto(base+"/word-import");
+      await page.waitForURL(base+"/dashboard");assert.equal(await page.getByRole("heading",{name:"Word Import",exact:true}).count(),0);
+      await context.close();
+    }
+    console.log("PASS: non-admin direct Word route denied.");
+  }finally{await browser.close();await new Promise(r=>server.close(r));}
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});

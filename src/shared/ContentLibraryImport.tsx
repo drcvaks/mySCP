@@ -11,6 +11,7 @@ import { useAppState } from "../state/AppState";
 import { Button, Card, MetaText, Pill, Row, SectionTitle, StatusBanner, styles } from "./components";
 import { useContentImportReviewSession } from "./ContentImportReviewSession";
 import { ContentImportReviewWorkspace } from "./ContentImportReviewWorkspace";
+import { WordImportLauncher } from "./WordImportLauncher";
 import { CONTENT_PACKAGE_LIMIT, CONTENT_PACKAGE_TEMPLATE, ContentImportDraft, ContentImportListItem,
   ContentImportPlan, ContentPackage, parseContentPackage } from "./contentPackage";
 
@@ -208,6 +209,7 @@ export function ContentLibraryImportTool({request,uploadImages,refresh,reviewPag
     <SectionTitle icon="library-outline">Official Content Library</SectionTitle>
     <MetaText>Import reviewed Notes, official Q&A and Source Sheets</MetaText>
     <Row>
+      <WordImportLauncher />
       <Button icon="cloud-upload-outline" label="Choose JSON Package" variant="secondary" disabled={busy} onPress={chooseFile}/>
       {Platform.OS==="web"?<Button icon="download-outline" label="Download Template" variant="ghost" disabled={busy} onPress={downloadTemplate}/>:null}
     </Row>
