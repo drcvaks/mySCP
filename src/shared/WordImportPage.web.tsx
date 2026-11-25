@@ -10,8 +10,10 @@ import { rasterizeWordTable, wordTableHtml } from "./wordTable";
 import { renderRichDocument } from "./richDocumentHtml";
 import type { ImportBlock } from "./ImportDocument";
 import { selectablePrograms } from "./learningPrograms";
+import { keepWordAiWeeks, readWordAiSuggestion, WordAiSuggestion } from "./wordAi";
 
 const MIME="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const AI_CSS='.word-import .ai-tools{border-bottom:1px solid #d7e0ed;padding-bottom:10px}.word-import .ai-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.word-import .ai-proposals{max-height:230px;overflow:auto;margin:8px 0;background:#fff;border:1px solid #d7e0ed;border-radius:6px;padding:0 12px}.word-import .ai-proposals>div{padding:10px 0;border-bottom:1px solid #e5ebf4}.word-import .ai-proposals span{display:block;color:#52657e;font-size:12px;margin-top:4px}.word-import .ai-proposals p{margin:5px 0 0;line-height:1.5}.word-import .ai-warning{font-size:12px;color:#845216}';
 export default function WordImportPage() {
   const router=useRouter();
   const {profile,session}=useAuthState();
@@ -29,6 +31,11 @@ export default function WordImportPage() {
   const [selected,setSelected]=useState(0),[split,setSplit]=useState("");
   const [busy,setBusy]=useState(false),[error,setError]=useState(""),[status,setStatus]=useState("");
   const [allSource,setAllSource]=useState(false);
+  const [sourceRequest,setSourceRequest]=useState<Record<string,string|null>|null>(null);
+  const [aiRequestId,setAiRequestId]=useState<string|null>(null);
+  const [aiSuggestion,setAiSuggestion]=useState<WordAiSuggestion|null>(null);
+  const [aiExpanded,setAiExpanded]=useState(false);
+  const [beforeAi,setBeforeAi]=useState<{chunks:WordChunk[];links:WordLink[];analysis:WordExtraction["analysis"]}|null>(null);
   const lock=useRef(false);
   useEffect(()=>{
     if(!data && available.length && !available.some(p=>p.id===program))
@@ -41,7 +48,7 @@ export default function WordImportPage() {
   },[data]);
   async function run(work:()=>Promise<void>) {
     if(lock.current)return;lock.current=true;setBusy(true);setError("");
-    try {await work();}catch(e){setError(e instanceof Error?e.message:"Could not finish Word import.");}
+    try {await work();}catch(e){setStatus("");setError(e instanceof Error?e.message:"Could not finish Word import.");}
     finally {lock.current=false;setBusy(false);}
   }
   async function extract() {
@@ -79,12 +86,51 @@ export default function WordImportPage() {
       if(extracted.format!=="myscp.word-extraction.v1" || !Array.isArray(extracted.documents) || !Array.isArray(extracted.proposals))
         throw new Error("Unexpected extraction response.");
       setPrefix(extracted.code_prefix);setData(extracted);setChunks(extracted.proposals);setLinks([]);setSelected(0);
+      setSourceRequest({batch_id:batch,program_id:program,workbook_title:title.trim(),code_prefix:extracted.code_prefix,
+        notes_name:notes.name,qa_name:qa?.name??null});
+      setAiRequestId(null);setAiSuggestion(null);setAiExpanded(false);setBeforeAi(null);
       setStatus("Private extraction ready. No official content has been imported.");
     });
   }
   const current=chunks[selected];
   const doc=data?.documents.find(d=>d.kind===current?.kind);
   const errors=data?validateWordChunks(data,chunks,links):[];
+  async function analyze(newAttempt=false) {
+    if(!data || !sourceRequest)return;
+    if((!aiRequestId || newAttempt) && !window.confirm(
+      "Send the extracted official Notes, Q&A and footnotes to Google Gemini for analysis? Use a Google project on Free Tier with no billing attached. " +
+      "Google may use free-tier submissions for product improvement and human review. " +
+      "Pilot limits: three attempts per admin and five shared per UTC day. There is no paid-provider fallback; quota errors stop analysis. " +
+      "Suggestions will not replace your edits or publish anything until you apply and approve them."))return;
+    await run(async()=>{
+      const auth=await supabase.auth.getSession();
+      const signed=auth.data.session;
+      if(!signed || signed.user.id!==profile?.id)throw new Error("Sign in again before requesting AI analysis.");
+      const id=newAttempt || !aiRequestId?crypto.randomUUID():aiRequestId;
+      setAiRequestId(id);
+      setStatus("Checking AI analysis…");
+      const response=await fetch("/api/word-import",{method:"POST",cache:"no-store",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+signed.access_token},
+        body:JSON.stringify({...sourceRequest,action:"suggest",request_id:id}),signal:AbortSignal.timeout(90000)});
+      if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("Open the Word import through the local preview server or deployed site.");
+      const value=await response.json();
+      if(!response.ok)throw new Error(value.error??"AI analysis failed. Your edits were kept.");
+      if(owner.current!==signed.user.id)return;
+      setAiSuggestion(readWordAiSuggestion(data,value));
+      setAiExpanded(true);
+      setStatus("AI suggestions ready for review. Your current chunking has not changed.");
+    });
+  }
+  function applyAi() {
+    if(!data || !aiSuggestion || !window.confirm("Replace the current boundaries, titles, summaries and Q&A links with these AI suggestions? Original text remains unchanged."))return;
+    setBeforeAi(old=>old??{chunks,links,analysis:data.analysis});
+    const kept=keepWordAiWeeks(aiSuggestion.chunks,chunks);
+    setChunks(kept.chunks);setLinks(aiSuggestion.links);setSelected(0);setSplit("");
+    setData({...data,analysis:aiSuggestion.audit});
+    setAiExpanded(false);
+    setStatus("AI suggestions applied to this unsaved draft. Review each chunk before importing."+
+      (kept.conflicts?" "+kept.conflicts+" chunks span conflicting Shiur/week assignments; their weeks were left blank.":""));
+  }
   function update(patch:Partial<WordChunk>) {
     if(!current)return;
     setError("");
@@ -122,7 +168,7 @@ export default function WordImportPage() {
   }
   if(profile?.role!=="global_admin" || session?.user.id!==profile.id)return null;
   return <main className="word-import">
-    <style>{CSS + '@media(max-width:800px){.word-import .source{flex:0 0 600px}}'}</style>
+    <style>{CSS + AI_CSS + '@media(max-width:800px){.word-import .source{flex:0 0 600px}}'}</style>
     <header><div><h1>Word Import</h1><span className="muted">Private draft · English official material</span></div>
       <button aria-label="Global Admin" disabled={busy} onClick={()=>{
         if(!data || window.confirm("Leave these unsaved boundaries and links?"))router.push("/(tabs)/global-admin");
@@ -137,11 +183,31 @@ export default function WordImportPage() {
       <label>Q&amp;A (.docx, optional)<input disabled={!!data||busy} type="file" accept=".docx" onChange={e=>setQa(e.target.files?.[0]??null)}/></label>
       {!data?<button aria-label="Extract Word" className="primary" disabled={busy} onClick={extract}><Ionicons name="cloud-upload-outline" size={18}/> Extract Word</button>:
         <button disabled={busy} onClick={()=>{if(window.confirm("Discard these unsaved boundaries and links? Private originals remain stored.")){
-          setData(null);setChunks([]);setLinks([]);setStatus("");setError("");}}}>Start Over</button>}
+          setData(null);setChunks([]);setLinks([]);setStatus("");setError("");
+          setSourceRequest(null);setAiRequestId(null);setAiSuggestion(null);setAiExpanded(false);setBeforeAi(null);}}}>Start Over</button>}
     </section>
     {status && <p role="status" className="notice">{status}</p>}
     {error && <p role="alert" className="error">{error}</p>}
     {data && <>
+      <section className="ai-tools" aria-label="AI chunk suggestions">
+        <div className="ai-actions">
+          <button aria-label={aiRequestId?"Check AI Analysis":"Suggest Chunks with AI"} disabled={busy || data.documents.some(d=>d.blockers.length>0)} onClick={()=>analyze()}>
+            <span aria-hidden="true"><Ionicons name="sparkles-outline" size={18}/></span>{aiRequestId?"Check AI Analysis":"Suggest Chunks with AI"}</button>
+          {aiRequestId && !aiSuggestion && <button disabled={busy} onClick={()=>analyze(true)}>New AI Analysis</button>}
+          {beforeAi && <button disabled={busy} onClick={()=>{
+            if(!window.confirm("Restore the chunking from before Apply? Any edits since Apply will be replaced."))return;
+            setChunks(beforeAi.chunks);setLinks(beforeAi.links);setData({...data,analysis:beforeAi.analysis});setBeforeAi(null);setSelected(0);
+            setStatus("Previous chunking restored. Nothing was published.");
+          }}>Restore Previous Chunking</button>}
+        </div>
+        {aiSuggestion && <details open={aiExpanded} onToggle={event=>setAiExpanded(event.currentTarget.open)}><summary>AI proposal · {aiSuggestion.chunks.filter(c=>c.kind==="notes").length} Notes chunks · {aiSuggestion.links.length} Q&amp;A links</summary>
+          <div className="ai-proposals">{aiSuggestion.chunks.map(c=><div key={c.code}>
+            <strong>{c.code} · {c.title}</strong><span>¶ {c.start}–{c.end}</span><p>{c.summary}</p></div>)}</div>
+          {aiSuggestion.warnings.map((w,i)=><p key={i} className="ai-warning">{w}</p>)}
+          <div className="ai-actions"><span className="muted">Gemini · {aiSuggestion.audit.model} · {aiSuggestion.usage.cached?"Saved result; no new model request":"Free-tier project required"} · Usage {aiSuggestion.usage.input_tokens??"—"} in / {aiSuggestion.usage.output_tokens??"—"} out</span>
+            <button className="primary" disabled={busy} onClick={applyAi}>Apply AI Suggestions</button></div>
+        </details>}
+      </section>
       <details className="checks"><summary>{data.documents.reduce((n,d)=>n+d.footnotes.length,0)} footnotes · {chunks.length} proposed chunks · Extraction checks</summary>
         {data.documents.map(d=><div key={d.kind}><strong>{d.filename}</strong>{[...d.blockers,...d.warnings].map((m,i)=><p key={i}>{m}</p>)}</div>)}
       </details>

@@ -38,7 +38,7 @@ def suggest_packet_code(title, batch_id, fetch):
     raise WordError("Could not suggest an unused packet code. Enter a different Packet Code.")
 
 
-def process(body, authorization, fetch=None):
+def authorize(authorization, fetch=None):
     if not authorization or not re.fullmatch(r"Bearer [A-Za-z0-9_.-]{20,8192}", authorization):
         raise AccessError("Sign in as a Global Admin.", 401)
     base = os.getenv("SUPABASE_URL") or os.getenv("EXPO_PUBLIC_SUPABASE_URL", "")
@@ -46,9 +46,13 @@ def process(body, authorization, fetch=None):
     if not base.startswith("https://") or not key:
         raise AccessError("Word import server is not configured.", 503)
 
-    def remote(path, limit):
+    def remote(path, limit, payload=None):
         try:
-            with urlopen(Request(base.rstrip("/") + path, headers={"Authorization": authorization, "apikey": key}), timeout=12) as response:
+            headers = {"Authorization": authorization, "apikey": key}
+            if payload is not None:
+                headers["Content-Type"] = "application/json"
+            with urlopen(Request(base.rstrip("/") + path, headers=headers,
+                         data=json.dumps(payload).encode() if payload is not None else None), timeout=12) as response:
                 value = response.read(limit + 1)
                 if len(value) > limit:
                     raise WordError("The source file exceeds the import limit.")
@@ -56,6 +60,14 @@ def process(body, authorization, fetch=None):
         except HTTPError as exc:
             if exc.code in (401, 403):
                 raise AccessError("Your session cannot access Word import. Sign in again.", 403) from exc
+            if "/rpc/word_import_ai_usage" in path:
+                try:
+                    message = json.loads(exc.read(4096)).get("message", "")
+                    if message.startswith(("Shared daily AI limit", "Your daily AI limit", "Please wait one minute")):
+                        raise AccessError(message, 429) from exc
+                except (ValueError, AttributeError):
+                    pass
+                raise AccessError("AI usage check failed. Apply the Word AI migration and check daily limits.", 503) from exc
             raise AccessError("Could not read the private source. Check the upload and storage migration.", 502) from exc
         except (URLError, TimeoutError) as exc:
             raise AccessError("Word import could not reach Supabase. Retry shortly.", 502) from exc
@@ -67,6 +79,15 @@ def process(body, authorization, fetch=None):
     profile = json.loads(fetch("/rest/v1/profiles?select=role&id=eq." + uid, 16384))
     if len(profile) != 1 or profile[0].get("role") != "global_admin":
         raise AccessError("Only Global Admins can extract official documents.")
+    return uid, fetch
+
+
+def process(body, authorization, fetch=None):
+    uid, fetch = authorize(authorization, fetch)
+    return extract_verified(body, uid, fetch)
+
+
+def extract_verified(body, uid, fetch):
     if not isinstance(body, dict):
         raise WordError("Invalid request.")
     body = dict(body)

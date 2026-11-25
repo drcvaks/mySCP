@@ -16,6 +16,7 @@ export interface WordChunk {
 export interface WordExtraction {
   format:"myscp.word-extraction.v1";program_id:string;workbook_title:string;code_prefix:string;
   documents:WordDocument[];proposals:WordChunk[];
+  analysis?:{id:string;source_hash:string;model:string;prompt_version:string};
 }
 export type WordLink = {note:string;qa:string};
 export function wordBlocks(doc:WordDocument,chunk:WordChunk) {
@@ -134,6 +135,7 @@ export async function buildWordPackage(extraction:WordExtraction,chunks:WordChun
       chunk_title:c.title,chunk_summary:c.summary.trim()||null,content_markdown:text||"[Official diagram]",
       content_document:{version:1,language:"en",blocks,footnotes,
         ...{provenance:{source_path:doc.source_path,sha256:doc.sha256,paragraph_start:c.start,paragraph_end:c.end,
+          ...(extraction.analysis?{ai_suggestion_run:extraction.analysis}:{}),
           ...(questionMarker?{question_number:questionNumbers.get(c.code),original_question_marker:questionMarker.marker}:{}),
           original_footnote_ids:doc.footnotes.filter(n=>references.has(n.id)).map(n=>({id:n.id,source_id:n.source_id}))}}},
       sort_order:(index+1)*10,official_shiur_number:c.shiur,estimated_minutes:null,difficulty:"core",

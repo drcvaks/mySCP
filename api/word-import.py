@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from word_import.service import process, AccessError
 from word_import.extractor import WordError
+from word_import.ai import suggest
 
 
 class handler(BaseHTTPRequestHandler):
@@ -28,7 +29,11 @@ class handler(BaseHTTPRequestHandler):
             if not 0 < length <= 16384:
                 return self.reply(413, {"error": "Invalid request size."})
             body = json.loads(self.rfile.read(length))
-            result = process(body, self.headers.get("Authorization"))
+            action = body.get("action", "extract") if isinstance(body, dict) else None
+            if action not in ("extract", "suggest"):
+                raise WordError("Unknown Word import action.")
+            worker = suggest if action == "suggest" else process
+            result = worker(body, self.headers.get("Authorization"))
             self.reply(200, result)
         except AccessError as exc:
             self.reply(exc.status, {"error": str(exc)})

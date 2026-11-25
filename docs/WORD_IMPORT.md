@@ -8,7 +8,7 @@ Global Admin → Official Content Library → **Import Word Documents**.
 4. Adjust section names, chunk titles, paragraph boundaries and the last question paragraph. Split a chunk at a paragraph number if needed. Select Q&A links explicitly. Shiur/week is optional and is never guessed.
 5. Open Import Review. Save the private JSON draft, check for conflicts, inspect all material, then approve separately when satisfied.
 
-No AI provider or AI key is required. This first stage proposes section-sized chunks and numbered questions, not conceptual AI chunking. It never rewrites official text or guesses Q&A links. Source numbers are retained as tags for later source-sheet matching; PDF source-sheet extraction is not included in this step.
+No AI provider or AI key is required for basic extraction. It proposes section-sized chunks and numbered questions. Optional AI-assisted topic chunking and Q&A links are available after extraction; see WORD_IMPORT_AI.md for private-key setup, the AI usage migration and limits. Neither workflow rewrites official source text. Source numbers are retained as tags for later source-sheet matching; PDF source-sheet extraction is not included in this step.
 
 Automatic Packet Codes are derived from the title (Hafrashas Challah Part 3 becomes HC3). Existing library prefixes and saved drafts' initial chunk prefixes are checked across programs. If taken, the suggestion tries a suffix. This is not a reservation; unsaved browser sessions are not visible to others, and the final import conflict check remains authoritative. Manually entered codes remain unchanged.
 

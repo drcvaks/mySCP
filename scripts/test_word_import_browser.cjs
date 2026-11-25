@@ -14,7 +14,7 @@ async function main() {
     res.writeHead(200,{"Content-Type":type,"Cache-Control":"no-store"});fs.createReadStream(file).pipe(res);
   });
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
-  const base="http://localhost:"+server.address().port;
+  const base=process.env.MYSCP_TEST_DEV_URL||"http://localhost:"+server.address().port;
   process.env.MYSCP_TEST_URL=base;
   const {fixture,signIn}=require("./test_mobile_webkit.cjs");
   const browser=await chromium.launch({channel:"msedge",headless:true});
@@ -25,7 +25,8 @@ async function main() {
         await db.query("select set_config('request.jwt.claim.sub',$1,false)",[USER]);await db.exec("set role authenticated");
         await fixture(context,"global_admin");
         const headers={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*","content-type":"application/json"};
-        let sources=0,savedPackage=null;
+        let sources=0,savedPackage=null,aiCalls=0;
+        const aiIds=[];
         await context.route("**/storage/v1/object/official-import-sources/**",async route=>{
           if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
           assert.equal(route.request().method(),"POST");
@@ -35,6 +36,14 @@ async function main() {
         await context.route("**/api/word-import",async route=>{
           assert.equal(sources,2);assert.match(route.request().headers().authorization,/^Bearer /);
           const input=route.request().postDataJSON();
+          if(input.action==="suggest") {
+            aiCalls++;aiIds.push(input.request_id);
+            assert.equal(input.code_prefix,"WORDTEST");
+            assert.equal(input.extraction,undefined,"AI source text is not trusted from the browser");
+            if(width===1440 && aiCalls===1)return route.fulfill({status:503,headers,
+              body:JSON.stringify({error:"Gemini is not connected yet. Configure the private server GEMINI_API_KEY."})});
+            return route.fulfill({status:200,headers,body:fs.readFileSync("tmp/word-ai-suggestion.json","utf8")});
+          }
           assert.equal(input.code_prefix,width===1440?"WORDTEST":"");assert.equal(input.program_id,"winter-5787");
           await route.fulfill({status:200,headers,body:fs.readFileSync("tmp/word-extraction.json","utf8")});
         });
@@ -67,6 +76,25 @@ async function main() {
         await page.getByRole("navigation",{name:"Proposed chunks"}).getByRole("button",{name:/WORDTEST-H1_2/}).click();
         await page.getByLabel("Chunk code",{exact:true}).fill("WORDTEST-H2");
         await page.getByLabel("WORDTEST-Q1 · Question 1",{exact:true}).check();
+        page.once("dialog",dialog=>dialog.accept());
+        await page.getByRole("button",{name:"Suggest Chunks with AI",exact:true}).click();
+        if(width===1440) {
+          await page.getByRole("alert").filter({hasText:"Gemini is not connected yet"}).waitFor();
+          assert.equal(await page.getByLabel("Last paragraph",{exact:true}).inputValue(),"25","An AI error leaves edits unchanged");
+          await page.getByRole("button",{name:"Check AI Analysis",exact:true}).click();
+        }
+        await page.getByText("AI suggestions ready for review. Your current chunking has not changed.",{exact:true}).waitFor();
+        assert.equal(await page.getByLabel("Last paragraph",{exact:true}).inputValue(),"25","Suggestions do not apply automatically");
+        if(width===1440)assert.equal(aiIds[0],aiIds[1],"Retry checks the same analysis request");
+        page.once("dialog",dialog=>dialog.accept());
+        await page.getByRole("button",{name:"Apply AI Suggestions",exact:true}).click();
+        assert.equal(await page.getByLabel("Last paragraph",{exact:true}).inputValue(),"13");
+        assert.equal(await page.getByLabel("Chunk title",{exact:true}).inputValue(),"Topic");
+        await page.screenshot({path:path.join(output,"word-ai-"+width+".png"),fullPage:true});
+        page.once("dialog",dialog=>dialog.accept());
+        await page.getByRole("button",{name:"Restore Previous Chunking",exact:true}).click();
+        assert.equal(await page.getByLabel("Last paragraph",{exact:true}).inputValue(),"4");
+        assert.equal(aiCalls,width===1440?2:1);
         assert(await page.getByRole("button",{name:"Open Import Review",exact:true}).isEnabled());
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
         await page.screenshot({path:path.join(output,"word-editor-"+width+".png"),fullPage:true});
@@ -99,7 +127,7 @@ async function main() {
         assert.equal((await db.query("select count(*)::int n from public.content_chunks where chunk_code like 'WORDTEST-%'")).rows[0].n,0);
         assert.deepEqual(errors,[]);
         await page.screenshot({path:path.join(output,"word-review-"+width+".png")});
-        console.log("PASS: "+width+"px Word upload, split/link edits, nonblank tables, private saved review and no publication.");
+        console.log("PASS: "+width+"px Word upload, AI failure/retry/proposal/apply/restore, continuous Q&A, nonblank tables and private review.");
       }finally{await context.close();await db.close();}
     }
     for(const role of ["participant","local_rabbi"]) {
