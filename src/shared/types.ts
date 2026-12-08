@@ -184,6 +184,7 @@ export interface ReviewQuestion {
   publicationStatus: ReviewPublicationStatus;
   isLibraryQuestion: boolean;
   isModelQuestion: boolean;
+  isAutomaticModel?: boolean;
   correctChoiceIndex?: number;
   explanation?: string;
   enabled: boolean;

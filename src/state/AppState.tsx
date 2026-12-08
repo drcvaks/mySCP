@@ -53,6 +53,8 @@ interface AppStateValue {
   notifications: NotificationItem[];
   notificationUnreadCount: number;
   currentReviewWeek: number;
+  autoModelQuestions: boolean | null;
+  setAutoModelQuestions: (enabled: boolean) => Promise<string | null>;
   refresh: () => Promise<void>;
   updateCurrentReviewWeek: (week: number) => Promise<string | null>;
   joinChaburah: (chaburahId: string) => Promise<string | null>;
@@ -101,7 +103,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const registerProgramEdits = useCallback((editor: string, pending: boolean) => {
     setProgramEditGuards((values) => values[editor] === pending ? values : { ...values, [editor]: pending });
   }, []);
-  const [programWeeks, setProgramWeeks] = useState<{ chaburah_id: string; program_id: string; current_week: number }[]>([]);
+  const [programWeeks, setProgramWeeks] = useState<{ chaburah_id: string; program_id: string; current_week: number; auto_model_questions?: boolean }[]>([]);
   const [programSelection, setProgramSelection] = useState<{ userId?: string; chaburahId?: string; id: string } | null>(null);
   const currentChaburah = chaburos.find((c) => c.id === profile?.chaburahId);
   const requestedProgramId = programSelection && programSelection.userId === session?.user.id && programSelection.chaburahId === profile?.chaburahId
@@ -377,6 +379,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           publicationStatus: row.publication_status ?? "published",
           isLibraryQuestion: row.is_library_question ?? false,
           isModelQuestion: row.is_model_question ?? false,
+          isAutomaticModel: row.is_automatic_model ?? false,
           enabled: row.enabled
         }))
       );
@@ -445,6 +448,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       notifications,
       notificationUnreadCount,
       currentReviewWeek: activeReviewWeek,
+      autoModelQuestions: programWeeks.find(p=>p.chaburah_id===profile?.chaburahId && p.program_id===selectedProgramId)?.auto_model_questions ?? null,
+      setAutoModelQuestions: async (enabled) => {
+        if (!profile?.chaburahId || !programsReady) return "Choose your chaburah and learning program first.";
+        const {error: settingError}=await supabase.from("chaburah_programs")
+          .update({auto_model_questions:enabled}).eq("chaburah_id",profile.chaburahId)
+          .eq("program_id",selectedProgramId).select("auto_model_questions").single();
+        if(settingError)return settingError.message;
+        await refresh();
+        return null;
+      },
       programs,
       programsReady,
       hasUnsavedProgramEdits: Object.values(programEditGuards).some(Boolean),
@@ -678,6 +691,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       notificationUnreadCount,
       currentReviewWeek,
       activeReviewWeek,
+      programWeeks,
       programs,
       programsReady,
       programEditGuards,

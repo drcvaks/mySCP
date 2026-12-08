@@ -190,6 +190,7 @@ type ReviewQuestionRow = {
   publication_status: Database["public"]["Enums"]["review_publication_status"];
   is_library_question: boolean;
   is_model_question: boolean;
+  is_automatic_model: boolean;
   published_at: string | null;
   enabled: boolean;
   created_by: string;
@@ -311,7 +312,7 @@ export interface Database {
       material_language_preferences: Table<{ user_id: string; language: "en" | "he" }>;
       learning_programs: Table<{ id: string; name: string; topic: string; default_week: number; archived: boolean; early_access: boolean }>;
       learning_program_chaburos: Table<{ program_id: string; chaburah_id: string }>;
-      chaburah_programs: Table<{ chaburah_id: string; program_id: string; current_week: number }>;
+      chaburah_programs: Table<{ chaburah_id: string; program_id: string; current_week: number; auto_model_questions: boolean }>;
       app_settings: Table<
         AppSettingsRow,
         Partial<AppSettingsRow>,

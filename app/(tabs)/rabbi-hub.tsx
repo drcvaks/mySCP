@@ -29,6 +29,7 @@ import { useRefreshOnFocus } from "../../src/shared/useRefreshOnFocus";
 import { RabbiToolSwitcher } from "../../src/shared/RabbiToolSwitcher";
 import { RabbiToolCards, useExpandedRabbiTools } from "../../src/shared/RabbiToolCards";
 import { ChaburahReviewResults } from "../../src/shared/ChaburahReviewResults";
+import { AutomaticModelQuestions } from "../../src/shared/AutomaticModelQuestions";
 import { canAccessBeisMidrash, chaburahToolAccess } from "../../src/shared/permissions";
 
 const optionCounts = [1, 2, 3, 4];
@@ -46,6 +47,7 @@ export default function RabbiHubScreen() {
   const { width } = useWindowDimensions();
   const expandedTools = useExpandedRabbiTools();
   const { askRavQuestions, chaburos, currentReviewWeek, loading, memberships, refresh, reviewQuestions, selectedChaburahId, selectedProgramId, programsReady, registerProgramEdits } = useAppState();
+  const {autoModelQuestions,setAutoModelQuestions,selectedProgram}=useAppState();
   useRefreshOnFocus(refresh);
   const [activeQuestionId, setActiveQuestionId] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
@@ -97,11 +99,13 @@ export default function RabbiHubScreen() {
   const manageableReviewQuestions = useMemo(
     () =>
       reviewQuestions.filter(
-        (question) => !question.isLibraryQuestion && question.chaburahId === managedChaburahId
+        (question) => !question.isLibraryQuestion && !question.isAutomaticModel && question.chaburahId === managedChaburahId
     ),
     [managedChaburahId, reviewQuestions]
   );
   const selectedWeekReviewQuestions = manageableReviewQuestions.filter((question) => question.week === buildWeek);
+  const automaticQuestions=reviewQuestions.filter(q=>q.isAutomaticModel && q.enabled &&
+    q.publicationStatus==="published" && q.chaburahId===managedChaburahId && q.week===buildWeek);
   const stagedQuestions = selectedWeekReviewQuestions.filter(
     (question) => question.publicationStatus === "draft" && !question.isLibraryQuestion
   );
@@ -553,6 +557,18 @@ export default function RabbiHubScreen() {
         }
       />
 
+      {activeTool==="quick-review" && managedChaburahId ? <AutomaticModelQuestions
+        enabled={autoModelQuestions} pending={saving} programName={selectedProgram.name}
+        key={managedChaburahId+"/"+selectedProgramId} week={buildWeek} questions={automaticQuestions}
+        onChange={async enabled=>{
+          setSaving(true);setMessage("");
+          try {
+            const error=await setAutoModelQuestions(enabled);
+            setMessage(error??(enabled?"Automatic model questions enabled for all weeks.":"Automatic model questions disabled. Explicitly published questions are unchanged."));
+          }catch {setMessage("Could not update automatic model questions. Please refresh and try again.");}
+          finally {setSaving(false);}
+        }}/> : null}
+
       {activeTool === "shiur-builder" ? (
         <Card>
           <Row>
@@ -843,13 +859,13 @@ export default function RabbiHubScreen() {
 
             <View style={localStyles.webListColumn}>
               <Card>
-                <SectionTitle icon="checkmark-done-outline">Published Questions</SectionTitle>
+                <SectionTitle icon="checkmark-done-outline">Questions You Published</SectionTitle>
                 <Row>
                   <Text style={styles.muted}>Live for participants to review.</Text>
                   <Pill label={`${publishedQuestions.length} published`} tone={publishedQuestions.length ? "success" : "neutral"} />
                 </Row>
                 {publishedQuestions.length === 0 ? (
-                  <Text style={styles.muted}>No published questions for this week yet.</Text>
+                  <Text style={styles.muted}>No explicitly published questions for this week yet.</Text>
                 ) : null}
                 {publishedQuestions.length > 0 ? (
                   <ScrollView style={localStyles.webQuestionList} nestedScrollEnabled>
@@ -1298,13 +1314,13 @@ export default function RabbiHubScreen() {
           </Card>
 
           <Card>
-            <SectionTitle icon="checkmark-done-outline">Published Questions</SectionTitle>
+            <SectionTitle icon="checkmark-done-outline">Questions You Published</SectionTitle>
             <Row>
               <Text style={styles.muted}>These Week {buildWeek} questions are live for participants to review.</Text>
               <Pill label={`${publishedQuestions.length} published`} tone={publishedQuestions.length ? "success" : "neutral"} />
             </Row>
             {publishedQuestions.length === 0 ? (
-              <Text style={styles.muted}>No published questions for this week yet.</Text>
+              <Text style={styles.muted}>No explicitly published questions for this week yet.</Text>
             ) : null}
             {publishedQuestions.map((question, index) => (
               <ReviewQuestionManagerRow

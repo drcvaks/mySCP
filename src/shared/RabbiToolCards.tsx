@@ -18,7 +18,7 @@ export function RabbiToolCards({ active, askRavEnabled, beisMidrashEnabled = fal
   const open = askRavQuestions.filter(question => !!selectedChaburahId && question.chaburahId === selectedChaburahId && question.status === "submitted").length;
   const weekly = reviewQuestions.filter(question => !!selectedChaburahId && question.chaburahId === selectedChaburahId &&
     belongsToProgram(question, selectedProgramId) && question.week === currentReviewWeek && !question.isLibraryQuestion);
-  const published = weekly.filter(question => question.publicationStatus === "published").length;
+  const published = weekly.filter(question => question.publicationStatus === "published" && question.enabled).length;
   const drafts = weekly.filter(question => question.publicationStatus === "draft").length;
   const tools: { key: RabbiTool; label: string; meta: string; count?: number; countLabel?: string; visible: boolean }[] = [
     { key: "ask-rav", label: "Ask Rav Inbox", meta: "Participant questions waiting for a Rav response.", count: open, countLabel: "open", visible: localTools && askRavEnabled },
