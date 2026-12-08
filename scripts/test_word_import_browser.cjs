@@ -25,7 +25,7 @@ async function main() {
         await db.query("select set_config('request.jwt.claim.sub',$1,false)",[USER]);await db.exec("set role authenticated");
         await fixture(context,"global_admin");
         const headers={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*","content-type":"application/json"};
-        let sources=0,savedPackage=null,aiCalls=0;
+        let sources=0,savedPackage=null,aiCalls=0,refineCalls=0,firstRefine=null;
         const aiIds=[];
         await context.route("**/storage/v1/object/official-import-sources/**",async route=>{
           if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
@@ -36,6 +36,22 @@ async function main() {
         await context.route("**/api/word-import",async route=>{
           assert.equal(sources,2);assert.match(route.request().headers().authorization,/^Bearer /);
           const input=route.request().postDataJSON();
+          if(input.action==="refine") {
+            refineCalls++;
+            assert.equal(input.current_plan.chunks.length,23);
+            assert(input.instruction.includes("topic"));
+            assert.equal(input.extraction,undefined);
+            if(refineCalls===1) {
+              firstRefine=input;
+              return route.fulfill({status:429,headers,body:JSON.stringify({error:"Shared daily AI limit reached."})});
+            }
+            assert.deepEqual(input,firstRefine,"Retry retains exact context and request ID");
+            const proposal=JSON.parse(fs.readFileSync("tmp/word-ai-suggestion.json","utf8"));
+            proposal.refinement=true;proposal.reply="I made the first topic title more specific.";
+            proposal.chunks[0].title="Refined topic";
+            proposal.audit.id="00000000-0000-4000-8000-000000000077";
+            return route.fulfill({status:200,headers,body:JSON.stringify(proposal)});
+          }
           if(input.action==="suggest") {
             aiCalls++;aiIds.push(input.request_id);
             assert.equal(input.code_prefix,"WORDTEST");
@@ -71,10 +87,29 @@ async function main() {
         await page.getByRole("button",{name:"Extract Word",exact:true}).click();
         await page.getByText("Private extraction ready. No official content has been imported.",{exact:true}).waitFor();
         assert.equal(await page.getByLabel("Packet Code",{exact:true}).inputValue(),"WORDTEST");
+        const extraction=JSON.parse(fs.readFileSync("tmp/word-extraction.json","utf8"));
+        const notesDoc=extraction.documents.find(d=>d.kind==="notes");
+        const previewIds=()=>page.locator('iframe[title="Word source preview"]').evaluate(frame=>{
+          const html=new DOMParser().parseFromString(frame.getAttribute("srcdoc"),"text/html");
+          return [...html.querySelectorAll(".rich-document>section>div>span")].map(s=>Number(s.textContent.replace(/\D/g,"")));
+        });
+        const expectedIds=(start,end)=>{
+          const ids=new Set();
+          const visit=b=>b.rows?b.rows.flat().forEach(cell=>cell.blocks.forEach(visit)):
+            (b.spans||[]).forEach(s=>{if(s.footnote)ids.add(s.footnote);});
+          notesDoc.units.filter(u=>u.paragraph>=start&&u.paragraph<=end).flatMap(u=>u.blocks).forEach(visit);
+          return notesDoc.footnotes.filter(n=>ids.has(n.id)).map(n=>n.id);
+        };
+        assert.deepEqual(await previewIds(),expectedIds(extraction.proposals[0].start,extraction.proposals[0].end));
+        assert((await previewIds()).length<29,"A chunk preview must not repeat all source notes");
+        await page.getByLabel("All paragraphs",{exact:true}).check();
+        assert.equal((await previewIds()).length,29,"Full source view retains every source note");
+        await page.getByLabel("All paragraphs",{exact:true}).uncheck();
         await page.getByLabel("Split before paragraph",{exact:true}).fill("5");
         await page.getByRole("button",{name:"Split",exact:true}).click();
         await page.getByRole("navigation",{name:"Proposed chunks"}).getByRole("button",{name:/WORDTEST-H1_2/}).click();
         await page.getByLabel("Chunk code",{exact:true}).fill("WORDTEST-H2");
+        assert.deepEqual(await previewIds(),expectedIds(5,25),"Split preview uses only references in its new range");
         await page.getByLabel("WORDTEST-Q1 · Question 1",{exact:true}).check();
         page.once("dialog",dialog=>dialog.accept());
         await page.getByRole("button",{name:"Suggest Chunks with AI",exact:true}).click();
@@ -91,9 +126,10 @@ async function main() {
         assert.equal(await page.getByLabel("Last paragraph",{exact:true}).inputValue(),"13");
         assert.equal(await page.getByLabel("Chunk title",{exact:true}).inputValue(),"Topic");
         await page.screenshot({path:path.join(output,"word-ai-"+width+".png"),fullPage:true});
-        page.once("dialog",dialog=>dialog.accept());
-        await page.getByRole("button",{name:"Restore Previous Chunking",exact:true}).click();
-        assert.equal(await page.getByLabel("Last paragraph",{exact:true}).inputValue(),"4");
+        assert.equal(await page.getByRole("button",{name:"Refine AI Suggestions",exact:true}).count(),0);
+        assert.equal(await page.getByLabel("Refinement request",{exact:true}).count(),0);
+        assert.equal(refineCalls,0,"Hidden refinement must not send model requests");
+        assert.equal(await page.getByLabel("Last paragraph",{exact:true}).inputValue(),"13");
         assert.equal(aiCalls,width===1440?2:1);
         assert(await page.getByRole("button",{name:"Open Import Review",exact:true}).isEnabled());
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -103,7 +139,8 @@ async function main() {
         await review.getByRole("heading",{name:"Import Review",exact:true}).waitFor({timeout:60000});
         await review.getByRole("button",{name:"Save Draft",exact:true}).click();
         await review.getByText("Draft saved. Nothing has been added to the official library.",{exact:true}).waitFor();
-        assert.equal(savedPackage.chunks.length,19);assert.equal(savedPackage.links.length,2);
+        assert.equal(savedPackage.chunks.length,23);
+        assert.equal(savedPackage.links.length,2*JSON.parse(fs.readFileSync("tmp/word-ai-suggestion.json","utf8")).links.length);
         savedPackage.chunks.filter(c=>c.source_type==="qa").forEach((c,i)=>{
           const marker=c.content_document.blocks.find(b=>b.kind==="question" && /^\d+[.)]$/.test(b.marker??""));
           assert.equal(marker.marker,(i+1)+")");

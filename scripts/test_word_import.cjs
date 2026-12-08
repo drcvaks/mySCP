@@ -26,6 +26,23 @@ async function main() {
   assert(word.validateWordChunks(blocked,blocked.proposals,[]).includes("Unsupported graphic"));
   const split=structuredClone(data.proposals),first=split[0];split.splice(1,0,{...first,code:"WORDTEST-H2",start:5});first.end=4;
   assert.deepEqual(word.validateWordChunks(data,split,[]),[]);
+  const notesDoc=data.documents.find(d=>d.kind==="notes");
+  const expectedNotes=blocks=>{
+    const ids=new Set();
+    const visit=b=>b.rows?b.rows.flat().forEach(cell=>cell.blocks.forEach(visit)):
+      (b.spans||[]).forEach(s=>{if(s.footnote)ids.add(s.footnote);});
+    blocks.forEach(visit);
+    return notesDoc.footnotes.filter(n=>ids.has(n.id)).map(n=>n.id);
+  };
+  for(const chunk of split.filter(c=>c.kind==="notes")) {
+    const blocks=word.wordBlocks(notesDoc,chunk);
+    assert.deepEqual(word.wordFootnotes(notesDoc,blocks).map(n=>n.id),expectedNotes(blocks));
+  }
+  assert.deepEqual(word.wordFootnotes(notesDoc,[]),[]);
+  const ref=notesDoc.footnotes[0].id;
+  assert.deepEqual(word.wordFootnotes(notesDoc,[{kind:"table",paragraph:1,rows:[[
+    {blocks:[{kind:"paragraph",paragraph:1,spans:[{text:"",footnote:ref},{text:"",footnote:ref}]}]}
+  ]]}]).map(n=>n.id),[ref],"Table references are included once");
   const original=JSON.stringify(data);
   let tables=0;
   const pkg=await word.buildWordPackage(data,data.proposals,[{note:data.proposals[0].code,qa:data.proposals[5].code}],async table=>{
@@ -48,6 +65,10 @@ async function main() {
     uri:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",width:1,height:1}));
   assert.equal(nestedPkg.chunks.find(c=>c.chunk_code.endsWith("-Q6")).content_document.blocks.find(b=>b.level===1).marker,"1)");
   assert.equal(pkg.chunks.slice(0,5).reduce((n,c)=>n+c.content_document.footnotes.length,0),29);
+  for(const chunk of pkg.chunks.filter(c=>c.source_type==="notes")) {
+    const range=data.proposals.find(c=>c.code===chunk.chunk_code);
+    assert.deepEqual(chunk.content_document.footnotes.map(n=>n.id),expectedNotes(word.wordBlocks(notesDoc,range)));
+  }
   assert.equal(JSON.stringify(data),original,"Building a package must not mutate extracted source");
   assert(pkg.chunks.every(c=>c.official_shiur_number===null));
   assert(pkg.chunks.every(c=>c.content_document.provenance.sha256));

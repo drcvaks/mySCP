@@ -1,5 +1,6 @@
 import { validateWordChunks, WordChunk, WordExtraction, WordLink } from "./wordImport";
 export interface WordAiSuggestion {
+  reply?:string;refinement?:boolean;
   chunks:WordChunk[];links:WordLink[];warnings:string[];
   audit:NonNullable<WordExtraction["analysis"]>;
   usage:{input_tokens:number|null;output_tokens:number|null;reserved_usd:number;provider:"gemini";cached:boolean};
@@ -7,6 +8,8 @@ export interface WordAiSuggestion {
 export function readWordAiSuggestion(data:WordExtraction,value:unknown):WordAiSuggestion {
   const result=value as WordAiSuggestion;
   const invalid=()=>{throw new Error("Invalid AI suggestions. Your existing chunking was kept.");};
+  if(result?.refinement!==undefined && result.refinement!==true)return invalid();
+  if(result?.refinement && (typeof result.reply!=="string" || !result.reply.trim() || result.reply.length>1500))return invalid();
   if(!result || !Array.isArray(result.chunks) || !Array.isArray(result.links) ||
     !Array.isArray(result.warnings) || !result.warnings.every(w=>typeof w==="string" && w.length<=1000) ||
     !result.audit || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(result.audit.id) || !/^[a-f0-9]{64}$/.test(result.audit.source_hash) ||
@@ -30,6 +33,12 @@ export function readWordAiSuggestion(data:WordExtraction,value:unknown):WordAiSu
     }
   }catch {return invalid();}
   return result;
+}
+
+export function wordRefinementPlan(chunks:WordChunk[],links:WordLink[]) {
+  return {chunks:chunks.map(({code,kind,section,sectionTitle,title,summary,start,end,questionEnd,shiur})=>
+    ({code,kind,section,sectionTitle,title,summary,start,end,questionEnd,shiur})),
+    links:links.map(({note,qa})=>({note,qa}))};
 }
 
 export function keepWordAiWeeks(proposed:WordChunk[],current:WordChunk[]) {

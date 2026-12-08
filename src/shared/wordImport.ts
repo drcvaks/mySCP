@@ -22,6 +22,15 @@ export type WordLink = {note:string;qa:string};
 export function wordBlocks(doc:WordDocument,chunk:WordChunk) {
   return doc.units.filter(u=>u.paragraph>=chunk.start && u.paragraph<=chunk.end).flatMap(u=>u.blocks);
 }
+export function wordFootnotes(doc:WordDocument,blocks:WordBlock[]) {
+  const references=new Set<number>();
+  const visit=(block:WordBlock)=>{
+    if("rows" in block)block.rows.forEach(row=>row.forEach(cell=>cell.blocks.forEach(visit)));
+    else block.spans?.forEach(span=>{if(span.footnote)references.add(span.footnote);});
+  };
+  blocks.forEach(visit);
+  return doc.footnotes.filter(note=>references.has(note.id));
+}
 export function wordText(block:WordBlock):string {
   return block.kind==="table" && "rows" in block ? block.rows.map(row=>row.map(cell=>cell.blocks.map(wordText).join(" ")).join(" | ")).join("\n")
     : (block as ImportBlock).spans?.map(s=>s.text).join("") ?? (block as ImportBlock).text ?? "";
@@ -96,12 +105,7 @@ export async function buildWordPackage(extraction:WordExtraction,chunks:WordChun
   for(const [index,c] of ordered.entries()) {
     const doc=extraction.documents.find(d=>d.kind===c.kind)!;
     const source=wordBlocks(doc,c);
-    const references=new Set<number>();
-    const findRefs=(b:WordBlock)=> {
-      if("rows" in b)(b as WordTable).rows.flat().forEach(cell=>cell.blocks.forEach(findRefs));
-      else (b as ImportBlock).spans?.forEach(s=>{if(s.footnote)references.add(s.footnote);});
-    };
-    source.forEach(findRefs);
+    const referencedNotes=wordFootnotes(doc,source);
     const blocks:ImportBlock[]=[];
     // Word may restart its outer list mid-document. Keep sublists and source spans intact.
     const questionMarker=c.kind==="qa"?source.find(b=>b.paragraph<=c.questionEnd! && b.kind==="list" &&
@@ -124,7 +128,7 @@ export async function buildWordPackage(extraction:WordExtraction,chunks:WordChun
       blocks.push(converted);
     }
     const footnotes=[];
-    for(const note of doc.footnotes.filter(n=>references.has(n.id))) {
+    for(const note of referencedNotes) {
       const nb=[];for(const b of note.blocks)nb.push(await convert(b));
       footnotes.push({id:note.id,blocks:nb});
     }
@@ -137,7 +141,7 @@ export async function buildWordPackage(extraction:WordExtraction,chunks:WordChun
         ...{provenance:{source_path:doc.source_path,sha256:doc.sha256,paragraph_start:c.start,paragraph_end:c.end,
           ...(extraction.analysis?{ai_suggestion_run:extraction.analysis}:{}),
           ...(questionMarker?{question_number:questionNumbers.get(c.code),original_question_marker:questionMarker.marker}:{}),
-          original_footnote_ids:doc.footnotes.filter(n=>references.has(n.id)).map(n=>({id:n.id,source_id:n.source_id}))}}},
+          original_footnote_ids:referencedNotes.map(n=>({id:n.id,source_id:n.source_id}))}}},
       sort_order:(index+1)*10,official_shiur_number:c.shiur,estimated_minutes:null,difficulty:"core",
       tags:sourceNumbers.map(n=>"source:"+n),source_file_name:doc.filename,source_start_page:null,source_end_page:null,is_selectable:true});
   }

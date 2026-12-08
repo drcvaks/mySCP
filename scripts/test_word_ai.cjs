@@ -12,6 +12,12 @@ async function main() {
   const word=load("src/shared/wordImport.ts",{"./contentPackage":pkg}),ai=load("src/shared/wordAi.ts",{"./wordImport":word});
   const data=JSON.parse(fs.readFileSync("tmp/word-extraction.json","utf8")),proposal=JSON.parse(fs.readFileSync("tmp/word-ai-suggestion.json","utf8"));
   assert.equal(ai.readWordAiSuggestion(data,proposal).chunks.length,23);
+  const refined={...structuredClone(proposal),refinement:true,reply:"I split related topics into clearer chunks."};
+  assert.equal(ai.readWordAiSuggestion(data,refined).reply,refined.reply);
+  assert.throws(()=>ai.readWordAiSuggestion(data,{...refined,reply:""}));
+  const metadata=ai.wordRefinementPlan(proposal.chunks.map(c=>({...c,body:"untrusted extra text"})),proposal.links);
+  assert(metadata.chunks.every(c=>!("body" in c)));
+  assert.deepEqual(metadata.chunks,proposal.chunks);
   const assigned=data.proposals.map(c=>({...c,shiur:5}));
   assert(ai.keepWordAiWeeks(proposal.chunks,assigned).chunks.every(c=>c.shiur===5));
   const splitAssignments=[{...assigned[0],end:3,shiur:4},{...assigned[0],start:4},...assigned.slice(1)];

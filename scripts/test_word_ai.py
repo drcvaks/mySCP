@@ -83,6 +83,62 @@ class AiTests(unittest.TestCase):
         self.assertEqual(self.provider_calls, 1)
         self.assertEqual(original, self.payload)
 
+    def refinement_payload(self):
+        from word_import.service import extract_verified
+        extraction = extract_verified(self.payload, self.uid, self.fetch)
+        return {**self.payload, "action": "refine", "instruction": "Use more specific topic titles.",
+                "current_plan": {"chunks": extraction["proposals"], "links": []},
+                "history": [{"request": "Keep cases together.", "reply": "Cases will remain with their resolutions."}]}
+
+    def test_refinement_proposal_cache_and_context(self):
+        body = self.refinement_payload()
+        original = copy.deepcopy(body)
+        self.proposal["reply"] = "I made the topic title more specific."
+        def provider(payload, key):
+            content = json.loads(payload["contents"][0]["parts"][0]["text"])
+            self.assertEqual(content["refinement_context"]["request"], body["instruction"])
+            self.assertEqual(content["refinement_context"]["current_plan"], body["current_plan"])
+            self.assertIn("reply", payload["generationConfig"]["responseJsonSchema"]["required"])
+            return self.provider(payload, key)
+        result = suggest(body, "Bearer synthetic-token-value123", self.fetch, provider)
+        self.assertTrue(result["refinement"])
+        self.assertEqual(result["reply"], self.proposal["reply"])
+        self.assertTrue(suggest(body, "Bearer synthetic-token-value123", self.fetch, provider)["usage"]["cached"])
+        self.assertEqual(self.provider_calls, 1)
+        first_hash = result["audit"]["source_hash"]
+        self.run = None
+        body["instruction"] = "Keep this title and improve its summary."
+        changed = suggest(body, "Bearer synthetic-token-value123", self.fetch, provider)
+        self.assertNotEqual(first_hash, changed["audit"]["source_hash"])
+        body["instruction"] = original["instruction"]
+        self.assertEqual(body, original)
+
+    def test_invalid_refinement_before_quota(self):
+        good = self.refinement_payload()
+        for mutate in [
+            lambda b: b.update(instruction=""),
+            lambda b: b.update(instruction="x"*2001),
+            lambda b: b.update(history=b["history"]*5),
+            lambda b: b["current_plan"]["chunks"][0].update(content_document={}),
+            lambda b: b["current_plan"]["chunks"][0].update(start=2),
+            lambda b: b["current_plan"]["links"].append({"note":"bad","qa":"bad"}),
+        ]:
+            body = copy.deepcopy(good)
+            mutate(body)
+            with self.assertRaises(WordError):
+                suggest(body, "Bearer synthetic-token-value123", self.fetch, self.provider)
+        self.assertEqual(self.reserves, 0)
+        self.assertEqual(self.provider_calls, 0)
+
+    def test_refinement_invalid_reply_keeps_source(self):
+        body = self.refinement_payload()
+        for reply in ["", "x"*1501]:
+            self.run = None
+            self.proposal["reply"] = reply
+            with self.assertRaisesRegex(WordError, "invalid reply"):
+                suggest(body, "Bearer synthetic-token-value123", self.fetch, self.provider)
+        self.assertEqual(self.failures, 2)
+
     def test_google_errors_never_fall_back(self):
         for status, error, message in [
             (400, {"error": {"details": [{"reason": "API_KEY_INVALID"}]}}, "Google rejected"),

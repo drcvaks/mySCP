@@ -26,13 +26,13 @@ class handler(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 16384:
+            if not 0 < length <= 131072:
                 return self.reply(413, {"error": "Invalid request size."})
             body = json.loads(self.rfile.read(length))
             action = body.get("action", "extract") if isinstance(body, dict) else None
-            if action not in ("extract", "suggest"):
+            if action not in ("extract", "suggest", "refine"):
                 raise WordError("Unknown Word import action.")
-            worker = suggest if action == "suggest" else process
+            worker = suggest if action in ("suggest", "refine") else process
             result = worker(body, self.headers.get("Authorization"))
             self.reply(200, result)
         except AccessError as exc:

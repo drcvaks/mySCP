@@ -25,6 +25,20 @@ No extra Python dependency is required: the server calls Google's generateConten
 
 For this pilot, successful results are reused for identical source inputs. New AI Analysis is available after an unsuccessful attempt, but a still-running request is not duplicated. A stale or failed attempt still counts toward the daily attempt limit.
 
+## Refining a Proposal
+
+After extraction, open **Refine AI Suggestions**. Choose **Current draft** or **Latest AI proposal** and give a packet-specific request, such as "Split Section H into more topic-based chunks, keeping each case with its resolution." You can refine a pending proposal without applying it.
+
+Each response is a complete replacement proposal with a short explanation. Compare **Current draft** and **Proposed**, then explicitly Apply if satisfied. Restore returns to the immediately preceding draft, including its week assignments and links; it is a one-level undo, not a permanent revision history.
+
+The conversation is temporary browser-session state and is lost on refresh or leaving the importer. Clearing the conversation leaves the current draft and pending proposal intact. Up to four successful recent turns, the selected plan's metadata and a request of up to 2,000 characters are sent to Google alongside the re-extracted official text. Do not include personal or confidential information in the request or conversation.
+
+Each new refinement uses the SAME three-per-admin/five-shared daily allowance and one-minute cooldown as initial suggestions. **Check Last Request** checks the identical frozen request, even if the text box was subsequently edited. A failed attempt is not automatically repeated with a new ID. Shorten the context if the existing payload cap is reached.
+
+The endpoint accepts only bounded plan metadata, never replacement source text. It validates the baseline and returned proposal against the original sections and Q&A boundaries. It cannot publish, change the official wording, browse links or execute tools. Titles, summaries and suggested links still require human review. This is an organizational assistant, not a halachic-answer chat.
+
+Refinements reuse the existing accounting RPC and audit table; no additional migration is needed beyond the two AI migrations above. The source fingerprint includes the refinement request, bounded history, current plan and refinement revision. Audit records retain the validated proposal and short AI explanation, not the user's conversation or full prompt.
+
 ## What AI Receives
 
 The server re-reads the private originals using the verified admin's user JWT, rather than trusting source text supplied by the browser. It sends paragraph-numbered body text, table cell text, footnote text, section boundaries and canonical Q&A numbers.
