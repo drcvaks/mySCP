@@ -559,7 +559,7 @@ export default function RabbiHubScreen() {
 
       {activeTool==="quick-review" && managedChaburahId ? <AutomaticModelQuestions
         enabled={autoModelQuestions} pending={saving} programName={selectedProgram.name}
-        key={managedChaburahId+"/"+selectedProgramId} week={buildWeek} questions={automaticQuestions}
+        key={"automatic-model-questions/"+managedChaburahId+"/"+selectedProgramId} week={buildWeek} questions={automaticQuestions}
         onChange={async enabled=>{
           setSaving(true);setMessage("");
           try {
@@ -1337,7 +1337,7 @@ export default function RabbiHubScreen() {
         </>
       ) : null}
       {activeTool === "quick-review" && managedChaburahId && chaburahToolAccess(profile, memberships, selectedChaburahId).rabbiHub ?
-        <ChaburahReviewResults key={`${managedChaburahId}/${selectedProgramId}`} chaburahId={managedChaburahId}
+        <ChaburahReviewResults key={`chaburah-results/${managedChaburahId}/${selectedProgramId}`} chaburahId={managedChaburahId}
           programId={selectedProgramId} weeks={reviewWeeks} refreshing={loading} /> : null}
     </Screen>
   );
