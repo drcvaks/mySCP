@@ -1786,6 +1786,7 @@ function groupChunksBySection(chunks: ContentChunk[]) {
     const compare = (first: string, second: string) => first.localeCompare(second, "en", { numeric: true, sensitivity: "base" });
     return compare(left.programId ?? SUMMER_PROGRAM, right.programId ?? SUMMER_PROGRAM) ||
       compare(left.workbookTitle, right.workbookTitle) ||
+      Number(isSupplementalChunk(left)) - Number(isSupplementalChunk(right)) ||
       compare(sectionCodeForChunk(left), sectionCodeForChunk(right));
   }).map((section) => ({
     ...section,
@@ -1826,7 +1827,12 @@ function sectionKeyForChunk(chunk: ContentChunk) {
   return `${chunk.programId ?? SUMMER_PROGRAM}:${chunk.workbookTitle}:${chunk.sourceType}-${sectionCodeForChunk(chunk)}`;
 }
 
+function isSupplementalChunk(chunk: ContentChunk) {
+  return chunk.sourceType === "notes" && chunk.tags.includes("supplemental");
+}
+
 function sectionTitleForChunk(chunk: ContentChunk) {
+  if (isSupplementalChunk(chunk)) return /supplemental/i.test(chunk.sectionTitle) ? chunk.sectionTitle : chunk.sectionTitle + " (Supplemental)";
   const sectionCode = sectionCodeForChunk(chunk);
   if (chunk.language === "he" && chunk.sourceType !== "source") {
     const label = hebrewSectionLabels[sectionCode] ?? sectionCode;

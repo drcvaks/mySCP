@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Hafrashas Challah Part 3 - Private Review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#1a2638;font:15px/1.55 Arial,sans-serif;letter-spacing:0}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #d7dfeb;padding:12px 22px}h1{font:700 24px Georgia,serif;margin:0;color:#062a72}h2{font-size:21px;line-height:1.35;margin:10px 0 18px}h3{font-size:16px;margin:0 0 8px}p{margin:6px 0 12px}
+.muted{font-size:12px;color:#52647d}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.top{justify-content:space-between}.tabs{margin-top:9px}
+button,select,input{font:inherit;letter-spacing:0}button,select{color:#193c72;border:1px solid #c5d2e4;border-radius:5px;padding:7px 10px;background:#fff;cursor:pointer}
+button:hover{background:#eef3ff}button.active{background:#214c98;border-color:#214c98;color:#fff}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #3566d4;outline-offset:2px}
+.layout{max-width:1400px;margin:auto;padding:18px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px}
+aside{position:sticky;top:133px;align-self:start;min-width:0}aside input{width:100%;border:1px solid #c5d2e4;border-radius:5px;padding:9px;margin-bottom:10px;background:#fff}
+.folders{max-height:calc(100dvh - 220px);overflow:auto}summary{font-weight:600;cursor:pointer;padding:8px 0;font-size:13px}.folders details{border-bottom:1px solid #d7dfeb}
+.folders button{width:100%;text-align:left;font-size:13px;border:0;border-radius:4px;margin:2px 0;padding:7px 9px;overflow-wrap:anywhere}
+main{min-width:0}.paper{background:#fff;border:1px solid #d7dfeb;border-radius:6px;padding:24px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:2px 7px;background:#e9eef8;color:#28466c;border-radius:4px;font-size:12px}.pending{background:#fff1ce;color:#795711}.weak{background:#fbe9ed;color:#8b3347}.recommended{background:#e6f3ec;color:#23613d}
+.article-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.article-heading>div{min-width:0}.source-logo{width:52px;height:auto;flex-shrink:0}
+.warning{border-left:3px solid #c08929;background:#fff6df;padding:9px 11px;margin:10px 0;font-size:13px;overflow-wrap:anywhere}
+.info{border-left-color:#4a7899;background:#edf5fb}.source-table{margin:16px 0}.table-scroll{overflow-x:auto}.source-table table{min-width:700px}.source-table figcaption{font-size:12px;color:#52647d;margin-top:4px}
+.rich-document{font-size:16px}.chunk-footnotes{margin-top:15px}.links{border-top:1px solid #dae2ec;padding-top:14px;margin-top:20px}.link-item{padding:9px 0;border-bottom:1px solid #e5eaf2}.link-item select{font-size:12px;max-width:100%}.link-item p{font-size:12px;color:#52647d;margin:5px 0}
+.link-item button{font-size:13px}.checks{max-width:1364px;margin:18px auto;padding:0 18px}.check-band{background:#fff;border-top:2px solid #647b9d;padding:18px}.check-band ul{padding-left:22px}.check-band li{margin:5px 0}
+.context{padding:10px 0}.context button{font-size:12px}.controls{justify-content:space-between}.footnote-count{font-size:12px;color:#52647d}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:8px 0 12px}
+[hidden]{display:none!important}
+@media(max-width:760px){header{position:static;padding:12px}h1{font-size:21px}.layout{display:block;padding:12px}aside{position:static}.folders{max-height:230px;margin-bottom:14px}.paper{padding:15px}.rich-document{font-size:15px}.checks{padding:0 12px}.top>span{width:100%}}
+@media print{header,aside,.controls,.links,.warning,.context,.checks,.tabs{display:none!important}.layout{display:block;padding:0}.paper{border:0;padding:0;margin:0 0 22px}.badge,.footnote-count{display:none}.source-table table{min-width:0}body{background:#fff}}
+</style></head><body>
+<header><div class="row top"><h1>Hafrashas Challah Part 3</h1><span class="badge pending">Private preview - nothing published</span></div>
+<div class="muted" id="counts"></div><div class="row tabs">
+<button id="notes" class="active">Review Notes</button><button id="qa">Official Q&amp;A</button>
+<button id="full" aria-pressed="false">Full section</button><button id="checks" aria-expanded="false">Review findings</button>
+<button id="export">Download review decisions</button></div></header>
+<section id="findings" class="checks" hidden></section>
+<div class="layout"><aside><input id="search" type="search" placeholder="Search titles or codes" aria-label="Search titles or codes"><nav id="folders" class="folders" aria-label="Material sections"></nav></aside>
+<main><div class="row controls"><button id="previous" aria-label="Previous chunk">Previous</button><span id="position" class="muted"></span><button id="next" aria-label="Next chunk">Next</button></div><div id="paper"></div></main></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById("data").textContent),$=id=>document.getElementById(id);
+let category="notes",selected=data.chunks[0].chunk_code,full=false;
+const decisions={},esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const short=code=>code.replace(/^HC3-/,"");
+const codeLabel=c=>c.source_type==="qa"?"Question "+c.question_number+" ("+short(c.chunk_code)+")":short(c.chunk_code);
+function filtered(){const term=$("search").value.trim().toLowerCase();return data.chunks.filter(c=>c.source_type===category&&
+  [c.chunk_code,c.chunk_title,c.section_title].join(" ").toLowerCase().includes(term));}
+function choose(code){const c=data.chunks.find(c=>c.chunk_code===code);if(!c)return;selected=code;category=c.source_type;full=false;$("search").value="";render();}
+function render(){
+ const current=data.chunks.find(c=>c.chunk_code===selected),rows=filtered();
+ $("notes").classList.toggle("active",category==="notes");$("qa").classList.toggle("active",category==="qa");
+ $("full").classList.toggle("active",full);$("full").setAttribute("aria-pressed",String(full));
+ $("full").textContent=category==="qa"?"All questions":"Full section";
+ $("folders").replaceChildren();
+ const keys=category==="qa"?["QA"]:[..."MNOPQRSTUV","CONCLUSION"];
+ for(const key of keys){
+  const group=rows.filter(c=>c.section_key===key);if(!group.length)continue;
+  const folder=document.createElement("details");folder.open=key===current.section_key||!!$("search").value;
+  const summary=document.createElement("summary");summary.textContent=key==="QA"?"Official Q&A - 19 questions":key==="CONCLUSION"?"Conclusion - supplemental":key+" - "+group[0].section_title;
+  folder.append(summary);
+  for(const c of group){const b=document.createElement("button");b.textContent=codeLabel(c)+" - "+c.chunk_title;
+    b.classList.toggle("active",c.chunk_code===selected);if(c.chunk_code===selected)b.setAttribute("aria-current","true");
+    b.onclick=()=>choose(c.chunk_code);folder.append(b);}
+  $("folders").append(folder);
+ }
+ $("position").textContent=codeLabel(current)+" - Word paragraphs "+current.paragraph_range;
+ const show=full?data.chunks.filter(c=>c.source_type===category&&(category==="qa"||c.section_key===current.section_key)):[current];
+ $("paper").innerHTML=show.map(c=>'<article class="paper" data-code="'+esc(c.chunk_code)+'"><div class="article-heading"><div><span class="badge">'+esc(codeLabel(c))+
+  (c.supplemental?" - Supplemental":"")+'</span><h2>'+esc(c.chunk_title)+'</h2></div>'+
+  (data.headerLogo?'<img class="source-logo" alt="SCP logo from original Word header" src="'+esc(data.headerLogo.uri)+'">':"")+'</div>'+
+  c.issues.map(id=>data.report.issues.find(i=>i.id===id)).filter(Boolean).map(i=>'<p class="warning '+(i.severity==="info"?"info":"")+'">'+esc(i.message)+'</p>').join("")+
+  '<div class="context" data-context="'+esc(c.chunk_code)+'"></div>'+c.rendered_html+
+  '<p class="footnote-count">'+c.content_document.footnotes.length+' source notes in this chunk'+
+  (c.sourceNumbers.length?"; source-sheet references "+c.sourceNumbers.join(", "):"")+'</p><div class="links" data-links="'+esc(c.chunk_code)+'"></div></article>').join("");
+ for(const panel of document.querySelectorAll("[data-context]")){
+  const c=data.chunks.find(c=>c.chunk_code===panel.dataset.context);
+  for(const code of c.context){const button=document.createElement("button");button.textContent="Earlier context: "+codeLabel(data.chunks.find(x=>x.chunk_code===code));button.onclick=()=>choose(code);panel.append(button);}
+  if(!c.context.length)panel.hidden=true;
+ }
+ for(const panel of document.querySelectorAll("[data-links]")){
+  const edges=data.links.filter(l=>l.note===panel.dataset.links||l.qa===panel.dataset.links);
+  const heading=document.createElement("h3");heading.textContent="Suggested connections - pending review";panel.append(heading);
+  if(!edges.length){const p=document.createElement("p");p.className="muted";p.textContent="No direct Q&A connection proposed.";panel.append(p);}
+  for(const edge of edges){
+   const other=data.chunks.find(c=>c.chunk_code===(edge.note===panel.dataset.links?edge.qa:edge.note));
+   const row=document.createElement("div");row.className="link-item";
+   const bar=document.createElement("div");bar.className="row";
+   const button=document.createElement("button");button.textContent=codeLabel(other)+" - "+other.chunk_title;button.onclick=()=>choose(other.chunk_code);bar.append(button);
+   const badge=document.createElement("span");badge.className="badge "+(edge.recommended?"recommended":"weak");
+   badge.textContent=edge.strength+(edge.recommended?" - suggested":" - not recommended");bar.append(badge);
+   const select=document.createElement("select"),key=edge.note+"/"+edge.qa;select.setAttribute("aria-label","Review link "+short(edge.note)+" to "+short(edge.qa));
+   for(const [value,label]of [["pending","Pending"],["approved","Approve link"],["excluded","Exclude link"]]){
+     const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}
+   select.value=decisions[key]||"pending";select.onchange=()=>{decisions[key]=select.value;};bar.append(select);
+   const reason=document.createElement("p");reason.textContent=edge.reason;row.append(bar,reason);panel.append(row);
+  }
+ }
+ const index=rows.findIndex(c=>c.chunk_code===selected);$("previous").disabled=index<=0;$("next").disabled=index<0||index>=rows.length-1;
+}
+$("notes").onclick=()=>choose(data.chunks.find(c=>c.source_type==="notes").chunk_code);
+$("qa").onclick=()=>choose(data.chunks.find(c=>c.source_type==="qa").chunk_code);
+$("full").onclick=()=>{full=!full;render();};$("search").oninput=render;
+for(const [id,delta]of [["previous",-1],["next",1]])$(id).onclick=()=>{const rows=filtered(),i=rows.findIndex(c=>c.chunk_code===selected);if(rows[i+delta])choose(rows[i+delta].chunk_code);};
+$("checks").onclick=()=>{$("findings").hidden=!$("findings").hidden;$("checks").setAttribute("aria-expanded",String(!$("findings").hidden));};
+const r=data.report;
+$("counts").textContent="Winter 5787 - English - 40 Notes chunks, 19 Q&A, 25 source notes, 2 tables";
+$("findings").innerHTML='<div class="check-band"><h2>Review findings</h2><div class="stats"><span>36 candidate links</span><span>33 recommended</span><span>0 approved at creation</span><span>SCP header logo preserved; no in-body illustrations</span></div>'+
+ '<h3>Needs Rabbi review</h3>'+r.issues.filter(i=>i.severity==="review").map(i=>'<p class="warning">'+esc(i.message)+"</p>").join("")+
+ '<h3>Boundary and label corrections</h3><ul>'+r.corrections.map(c=>"<li>"+esc(c)+"</li>").join("")+'</ul>'+
+ '<h3>Import compatibility</h3>'+r.issues.filter(i=>i.severity==="info").map(i=>'<p class="warning info">'+esc(i.message)+"</p>").join("")+
+ '<p class="muted">This standalone file does not contact Supabase. Existing Parts 1 and 2 are unchanged. No live code-conflict lookup has been made. Word pagination, headers and footers remain in the original documents; this is a flowing app-style preview.</p></div>';
+$("export").onclick=()=>{
+ const result={format:"myscp.part3-review-decisions.v1",approval:"pending",sourceFiles:r.sourceFiles.map(f=>({filename:f.filename,sha256:f.sha256})),
+ links:data.links.map(l=>({...l,status:decisions[l.note+"/"+l.qa]||"pending"})),issues:r.issues};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download="challah-part3-review-decisions.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+render();
+</script></body></html>
