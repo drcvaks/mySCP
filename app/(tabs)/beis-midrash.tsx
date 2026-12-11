@@ -246,7 +246,7 @@ export default function BeisMidrashScreen() {
             </View>
             <BmBody text={reply.body} />
             <View style={s.actionBar}>
-              <MetaText>{date(reply.created_at)}{reply.updated_at !== reply.created_at ? " - edited" : ""}</MetaText>
+              <MetaText>{reply.archive_timestamp_label || date(reply.created_at)}{reply.updated_at !== reply.created_at ? " - edited" : ""}</MetaText>
               <View style={{ flex: 1 }} />
               {!closed && live ? <Icon label={`Reply to ${reply.author_name}`} icon="return-down-forward-outline"
                 description="Write a response linked to this reply."

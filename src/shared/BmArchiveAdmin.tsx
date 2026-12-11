@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRouter } from "expo-router";
 import { Platform, ScrollView, Text, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
@@ -15,6 +16,7 @@ async function request(action: string, payload: unknown = {}) {
  return data as unknown;
 }
 export function BmArchiveAdmin() {
+ const router=useRouter();
  const { profile } = useAuthState();
  const [rows, setRows] = useState<Sender[]>([]), [emails, setEmails] = useState<Record<string,string>>({});
  const [busy, setBusy] = useState(false), [message, setMessage] = useState("");
@@ -36,7 +38,8 @@ export function BmArchiveAdmin() {
  return <Card><SectionTitle icon="lock-closed-outline">Beis Midrash Private Attribution</SectionTitle>
   <MetaText>Global Admin only. Original phone identifiers remain private. Matching does not publish a name or change account permissions.</MetaText>
   <Row><Button label="Save Private Archive JSON" icon="cloud-upload-outline" disabled={busy} onPress={() => void run(stage)} />
-   <Button label="Load Contributors" variant="secondary" disabled={busy} onPress={() => void run(refresh)} /></Row>
+   <Button label="Load Contributors" variant="secondary" disabled={busy} onPress={() => void run(refresh)} />
+   <Button label="Review & Publish Discussions" icon="eye-outline" variant="secondary" onPress={()=>router.push("/bm-archive-review" as never)} /></Row>
   <StatusBanner message={message} tone="info" />
   <ScrollView style={{maxHeight:480}} nestedScrollEnabled><View style={{gap:16}}>
    {rows.map(s => <View key={s.id} style={{gap:8,borderBottomWidth:1,borderBottomColor:"#DDE4F0",paddingBottom:12}}>

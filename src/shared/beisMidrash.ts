@@ -47,6 +47,7 @@ export interface BmThread {
   chunks?: BmChunk[]; reply_count?: number; following?: boolean; bookmarked?: boolean; unread?: boolean;
 }
 export interface BmReply { id: string; thread_id: string; author_id: string; author_name: string; body: string;
+  archive_timestamp_label?: string | null;
   parent_reply_id: string | null; parent_author_name: string | null; is_hidden: boolean; deleted_at: string | null;
   created_at: string; updated_at: string }
 export interface BmResource { id: string; file_name: string; storage_path: string; mime_type: string; byte_size: number }
