@@ -1,0 +1,40 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {createDatabase,id}=require('./test_beis_midrash_sql.cjs');
+async function main(){const db=await createDatabase();try{
+ await db.exec("reset role; alter table public.content_chunks add column is_selectable boolean default true, add column language text default 'en';");
+ await db.query("insert into public.content_chunks(id,chunk_code,chunk_title,section_key,program_id,source_type,sort_order) values($1,'HC1-S57','Source 57','H','winter-5787','source',57),($2,'TF-S1','Restricted source','A','summer-5787','source',1)",[id(57),id(58)]);
+ await db.exec(fs.readFileSync('supabase/migrations/202612110001_bm_private_archive_sources.sql','utf8'));
+ const user=async n=>{await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[n?id(n):'']);await db.exec('set role '+(n?'authenticated':'anon'));};
+ const rpc=async(action,payload={})=>(await db.query('select public.bm_archive_admin($1,$2::jsonb) v',[action,JSON.stringify(payload)])).rows[0].v;
+ const archive=JSON.parse(fs.readFileSync('Content/Beis Midrash/December version/mySCP_Challah_15_Curated_Rabbi_Threads_DRAFT.json','utf8'));
+ await user(1);const a=await rpc('stage',archive);assert.equal(a.published,false);assert.equal((await rpc('stage',archive)).id,a.id);
+ let senders=await rpc('list');assert.equal(senders.reduce((n,s)=>n+Number(s.message_count),0),119);
+ await assert.rejects(rpc('match',{sender_id:senders[0].id,email:'not-registered@example.invalid'}),/No registered account/);
+ await rpc('match',{sender_id:senders[0].id,email:'private-one@example.invalid'});
+ assert.equal((await rpc('list')).find(s=>s.id===senders[0].id).matched_profile_id,id(2));
+ await rpc('unmatch',{sender_id:senders[0].id});assert.equal((await rpc('list')).find(s=>s.id===senders[0].id).matched_profile_id,null);
+ for(const n of [2,4,5,0]){await user(n);await assert.rejects(rpc('list'),/Global Admin|permission denied/);await assert.rejects(rpc('stage',archive),/Global Admin|permission denied/);
+  for(const table of ['bm_archive_batches','bm_archive_senders','bm_archive_messages','bm_archive_match_log'])await assert.rejects(db.query('select * from private.'+table),/permission denied/);
+ }
+ await user(2);const mutate=async(action,target=null,payload={})=>(await db.query('select public.bm_mutate($1,$2,$3::jsonb) v',[action,target,JSON.stringify(payload)])).rows[0].v;
+ const payload={title:'Sources test',body:'Text',category:'notes',program_id:'winter-5787',language:'en',chunk_ids:[id(20)],source_ids:[id(57)]};
+ const t=(await mutate('create_thread',null,payload)).id;
+ let detail=(await db.query('select public.bm_get_thread($1) v',[t])).rows[0].v;
+ assert(detail.chunks.some(c=>c.id===id(57)&&c.source_type==='source'));
+ assert(!JSON.stringify(detail).includes('phone_original'));
+ await assert.rejects(mutate('create_thread',null,{...payload,chunk_ids:[]}),/Select|select|link|required/i);
+ await assert.rejects(mutate('create_thread',null,{...payload,source_ids:[id(58)]}),/inaccessible source/);
+ await assert.rejects(mutate('create_thread',null,{...payload,source_ids:[id(20)]}),/inaccessible source/);
+ const legacy={...payload};delete legacy.source_ids;await mutate('edit_thread',t,legacy);
+ detail=(await db.query('select public.bm_get_thread($1) v',[t])).rows[0].v;assert(detail.chunks.some(c=>c.id===id(57)));
+ await mutate('edit_thread',t,{...payload,source_ids:[]});
+ detail=(await db.query('select public.bm_get_thread($1) v',[t])).rows[0].v;assert(!detail.chunks.some(c=>c.id===id(57)));
+ const found=(await db.query("select public.bm_find_material('','winter-5787','source') v")).rows[0].v;assert.deepEqual(found.map(c=>c.id),[id(57)]);
+ await db.exec('reset role');assert.equal((await db.query('select count(*)::int n from private.bm_archive_messages')).rows[0].n,119);
+ const originals=(await db.query('select message_id,original_message from private.bm_archive_messages')).rows;
+ const expected=new Map(archive.threads.flatMap(t=>t.source_messages.map(m=>[m.message_id,m])));
+ for(const m of originals)assert.deepEqual(m.original_message,expected.get(m.message_id));
+ assert.equal((await db.query('select count(*)::int n from public.bm_threads')).rows[0].n,1,'Staging must never create a live discussion');
+ console.log('PASS: 119 exact originals privately staged once, later matching/unmatching, missing-registration error, GA-only RPC and private table denial, no publication; source links/preview metadata, required Notes preserved, inaccessible sources rejected and legacy edit compatibility.');
+}finally{await db.close();}}
+main().catch(e=>{console.error(e.message,e.where||'');process.exitCode=1;});

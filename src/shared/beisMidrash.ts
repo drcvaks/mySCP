@@ -12,16 +12,16 @@ export type BmArea = keyof typeof bmAreas;
 export function bmAreaForCategory(category: BmCategory): BmArea {
   return (Object.keys(bmAreas) as BmArea[]).find(area => (bmAreas[area].categories as readonly string[]).includes(category)) ?? "message";
 }
-export type BmMaterialType = "notes" | "qa" | "all";
+export type BmMaterialType = "notes" | "qa" | "source" | "all";
 export function bmMaterialType(category: string): BmMaterialType {
   return category === "notes" ? "notes" : category === "questions" ? "qa" : "all";
 }
 export const bmStatuses = { open: "Open", answered: "Answered", needs_clarification: "Needs Official Clarification", archived: "Archived" } as const;
 export type BmCategory = keyof typeof bmCategories;
 export type BmStatus = keyof typeof bmStatuses;
-export interface BmChunk { id: string; code: string; title: string; section: string; section_title?: string; workbook_title?: string; program_id?: string; source_type?: "notes" | "qa" }
+export interface BmChunk { id: string; code: string; title: string; section: string; section_title?: string; workbook_title?: string; program_id?: string; source_type?: "notes" | "qa" | "source" }
 export function groupBmMaterial(chunks: BmChunk[]) {
-  const groups = new Map<string, { key: string; section: string; title?: string; workbook?: string; program?: string; type: "notes" | "qa"; chunks: BmChunk[] }>();
+  const groups = new Map<string, { key: string; section: string; title?: string; workbook?: string; program?: string; type: "notes" | "qa" | "source"; chunks: BmChunk[] }>();
   for (const chunk of chunks) {
     const type = chunk.source_type ?? "notes";
     const key = JSON.stringify([chunk.program_id, chunk.workbook_title, type, chunk.section]);

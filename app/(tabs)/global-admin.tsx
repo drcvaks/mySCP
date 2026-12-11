@@ -25,6 +25,7 @@ import { useAuthState } from "../../src/state/AuthState";
 import { useAppState } from "../../src/state/AppState";
 import { PublicReviewCsvImport } from "../../src/shared/PublicReviewCsvImport";
 import { ContentLibraryImport } from "../../src/shared/ContentLibraryImport";
+import { BmArchiveAdmin } from "../../src/shared/BmArchiveAdmin";
 import { theme } from "../../src/shared/theme";
 
 const assignableRoles: UserRole[] = ["global_admin", "participant"];
@@ -300,6 +301,7 @@ export default function GlobalAdminScreen() {
 
       <PublicReviewCsvImport />
       <ContentLibraryImport />
+      <BmArchiveAdmin />
 
       <Card>
         <SectionTitle icon="add-circle-outline">Create Chaburah</SectionTitle>

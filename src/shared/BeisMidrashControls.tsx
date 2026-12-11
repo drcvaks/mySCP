@@ -126,7 +126,7 @@ export function BmChunkPicker({ program, selected, onChange, label = "Link Notes
               onPress={() => toggle(chunk)} style={s.linkCheck}>
               <Ionicons name={selected.some(item => item.id === chunk.id) ? "checkbox" : "square-outline"} size={22} color={theme.colors.info} />
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={`View ${chunk.source_type === "qa" ? "Question" : "Notes"} ${chunkDisplayCode(chunk.code)}`}
+            <Pressable accessibilityRole="button" accessibilityLabel={`View ${chunk.source_type === "source" ? "Source" : chunk.source_type === "qa" ? "Question" : "Notes"} ${chunkDisplayCode(chunk.code)}`}
               onPress={() => setPreview(chunk)} style={s.chunkView}>
               <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                 <Text style={{ color: theme.colors.info, fontWeight: "700", writingDirection: "ltr" }}>{chunkDisplayCode(chunk.code)}</Text>

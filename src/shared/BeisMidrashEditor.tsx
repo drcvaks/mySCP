@@ -30,7 +30,8 @@ export function BeisMidrashEditor({ target, detail, close, saved, initialCategor
   const [category, setCategory] = useState<BmCategory>(editing?.thread.category ?? initialCategory);
   const [program, setProgram] = useState(editing ? editing.thread.program_id ?? "general" : initialProgram ?? selectedProgramId);
   const [language, setLanguage] = useState(editing?.thread.language ?? "mixed");
-  const [chunks, setChunks] = useState<BmChunk[]>(editing?.chunks ?? []);
+  const [chunks, setChunks] = useState<BmChunk[]>(editing?.chunks.filter(c => c.source_type !== "source") ?? []);
+  const [sources, setSources] = useState<BmChunk[]>(editing?.chunks.filter(c => c.source_type === "source") ?? []);
   const [optionalLinks, setOptionalLinks] = useState(!!editing?.chunks.length);
   const [resources, setResources] = useState<BmResource[]>(editing?.resources ?? []);
   const [resourceUrl, setResourceUrl] = useState(editing?.thread.resource_url ?? "");
@@ -47,8 +48,8 @@ export function BeisMidrashEditor({ target, detail, close, saved, initialCategor
     if (type !== "all") setChunks(items => items.filter(item => (item.source_type ?? "notes") === type));
   }
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
-  const [baseline] = useState(() => JSON.stringify({ title, body, category, program, language, resourceUrl, resourceLabel, chunks: chunks.map(c => c.id), resources: resources.map(r => r.id) }));
-  const dirty = busy || JSON.stringify({ title, body, category, program, language, resourceUrl, resourceLabel, chunks: chunks.map(c => c.id), resources: resources.map(r => r.id) }) !== baseline;
+  const [baseline] = useState(() => JSON.stringify({ title, body, category, program, language, resourceUrl, resourceLabel, chunks: chunks.map(c => c.id), sources: sources.map(c => c.id), resources: resources.map(r => r.id) }));
+  const dirty = busy || JSON.stringify({ title, body, category, program, language, resourceUrl, resourceLabel, chunks: chunks.map(c => c.id), sources: sources.map(c => c.id), resources: resources.map(r => r.id) }) !== baseline;
   useEffect(() => { registerProgramEdits("bm-editor", dirty); return () => registerProgramEdits("bm-editor", false); }, [dirty, registerProgramEdits]);
   async function cancel() {
     if (busy || (dirty && !await confirmBmDiscard("Discard your unsaved discussion and attachments?"))) return;
@@ -85,7 +86,7 @@ export function BeisMidrashEditor({ target, detail, close, saved, initialCategor
       const result = target.kind === "thread"
         ? await mutateBm(target.id ? "edit_thread" : "create_thread", target.id ?? null, {
           title: title.trim(), body: body.trim(), category, program_id: program === "general" ? null : program,
-          language, chunk_ids: chunks.map(c => c.id), resource_ids: resources.map(r => r.id),
+          language, chunk_ids: chunks.map(c => c.id), ...(sources.length || editing?.chunks.some(c => c.source_type === "source") ? { source_ids: sources.map(c => c.id) } : {}), resource_ids: resources.map(r => r.id),
           resource_url: category === "resources" ? normalizeBmResourceUrl(resourceUrl) : null,
           resource_label: category === "resources" ? resourceLabel.trim() || null : null
         }) : target.kind === "reply"
@@ -109,7 +110,7 @@ export function BeisMidrashEditor({ target, detail, close, saved, initialCategor
       {bmAreas[bmAreaForCategory(category)].categories.length > 1 ? <BmChoices label="Topic" value={category}
         options={bmAreas[bmAreaForCategory(category)].categories.map(id => ({ id, label: bmCategories[id] }))} onChange={value => changeCategory(value as BmCategory)} /> : null}
       <BmChoices label="Discussion Zeman" value={program} options={[...rolloutPrograms(programs).map(p => ({ id: p.id, label: p.name })), { id: "general", label: "General / Cross-Zeman" }]}
-        onChange={value => { if (!busy && value !== program) { setProgram(value); setChunks([]); } }} />
+        onChange={value => { if (!busy && value !== program) { setProgram(value); setChunks([]); setSources([]); } }} />
       <BmChoices label="Language" value={language} options={[{ id: "mixed", label: "Mixed" }, { id: "en", label: "English" }, { id: "he", label: "Hebrew" }]}
         onChange={value => setLanguage(value as typeof language)} />
     </> : null}
@@ -124,6 +125,8 @@ export function BeisMidrashEditor({ target, detail, close, saved, initialCategor
       {materialType !== "all" || optionalLinks ? <BmChunkPicker program={program === "general" ? null : program} selected={chunks} onChange={setChunks}
         materialType={materialType} label={materialType === "notes" ? "Official Notes (required)" : materialType === "qa" ? "Official Questions (required)" : "Official material (optional)"} /> : null}
       {missingOfficialLink ? <MetaText>{category === "notes" ? "Select at least one official Notes section." : "Select at least one official Question."}</MetaText> : null}
+      <BmChunkPicker program={program === "general" ? null : program} selected={sources} onChange={setSources}
+        materialType="source" label="Source Sheets (optional)" />
       {category === "resources" ? <View style={{ gap: 8 }}>
         <BmInput label="Resource Link (optional)" value={resourceUrl} onChange={setResourceUrl} maxLength={2048} url />
         <BmInput label="Link Display Name (optional)" value={resourceLabel} onChange={setResourceLabel} maxLength={160} />
