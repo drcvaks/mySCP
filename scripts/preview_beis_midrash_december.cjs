@@ -49,6 +49,7 @@ function visit(n){if(ts.isConditionalExpression(n)&&n.condition.getText(appAst)=
 const styleSource=extract('app/(tabs)/beis-midrash.tsx',[],['s']);
 const detailRenderer=evaluate(styleSource+'\nexport function Detail({detail,date}){const profile={id:"preview-reviewer"};const author=false,moderator=false,closed=false,busy=false,shareUrl="",reports=null,threadId=detail.thread.id,replyPage=0,loading=false;const action=()=>{},remove=()=>{},share=()=>{},setEditor=()=>{},setPreview=()=>{},setReplyPage=()=>{};return '+detailJsx+';}',{
  ...shared,...components,...ui,...bm,BmBody,Icon:BmActionButton,chunkDisplayCode:load('src/shared/chunkLabels.ts').chunkDisplayCode,
+ BmMaterialButton:load('src/shared/BmMaterialButton.tsx').BmMaterialButton,bmOrderedMaterials:load('src/shared/bmMaterialLabels.ts').bmOrderedMaterials,
  programName:()=> 'Winter 5787',programs:[],resourceHost:()=> 'Unverified resource',openBmResource:()=>{},openBmResourceLink:()=>{}
 }).Detail;
 const contacts=/\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|(?<!\w)\+?\d(?:[ .()\-\u00a0]*\d){8,}(?!\w)/gi;

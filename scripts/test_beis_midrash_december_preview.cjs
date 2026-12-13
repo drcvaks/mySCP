@@ -45,7 +45,7 @@ async function main(){
      // Every proposed material link opens real local content, not a dead destination.
      if(mode==='anonymous'){
       if(thread.thread_id==='BM-CH-09'){
-       await page.locator('#detail').getByRole('button',{name:'View Source S57',exact:true}).click();
+       await page.locator('#detail').getByRole('button',{name:/^View Source S57 - /}).click();
        await page.locator('#material-dialog').waitFor();
        assert((await page.locator('#material-title').innerText()).startsWith('S57'));
        await page.locator('#material-content img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));

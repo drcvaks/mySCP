@@ -15,7 +15,8 @@ import { BeisMidrashEditor, BmEditorTarget, confirmBmDiscard } from "../../src/s
 import { programName } from "../../src/shared/learningPrograms";
 import { theme } from "../../src/shared/theme";
 import { ProgramSelector } from "../../src/shared/ProgramSelector";
-import { chunkDisplayCode } from "../../src/shared/chunkLabels";
+import { BmMaterialButton } from "../../src/shared/BmMaterialButton";
+import { bmOrderedMaterials } from "../../src/shared/bmMaterialLabels";
 import { openBmResource } from "../../src/shared/beisMidrashResources";
 import { openBmResourceLink } from "../../src/shared/beisMidrashLinks";
 import { BmActionButton as Icon } from "../../src/shared/BmActionButton";
@@ -198,8 +199,8 @@ export default function BeisMidrashScreen() {
             {detail.resources.map(resource => <Button key={resource.id} label={`Download ${resource.file_name}`} variant="secondary" icon="download-outline"
               onPress={() => { void openBmResource(resource).catch(e => setError(e instanceof Error ? e.message : "Unable to open attachment.")); }} />)}
           </View> : null}
-          {detail.chunks.length ? <Inline>{detail.chunks.map(chunk => <Button key={chunk.id} label={`View ${chunk.source_type === "source" ? "Source" : chunk.source_type === "qa" ? "Question" : "Notes"} ${chunkDisplayCode(chunk.code)}`}
-            icon="document-text-outline" compact onPress={() => setPreview(chunk)} variant="secondary" />)}</Inline> : null}
+          {detail.chunks.length ? <Inline>{bmOrderedMaterials(detail.chunks).map(chunk => <BmMaterialButton key={chunk.id} chunk={chunk}
+            onPress={() => setPreview(chunk)} />)}</Inline> : null}
           <View style={s.actionBar}>
             <Icon label={detail.following ? "Unfollow discussion" : "Follow discussion"} caption={detail.following ? "Following" : "Follow"} minWidth={128}
               description={detail.following ? "Stop tracking new replies in Following and Unread." : "Track this discussion and its new replies in Following and Unread."}

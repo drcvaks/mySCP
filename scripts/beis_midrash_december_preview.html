@@ -43,7 +43,7 @@ function open(key){
  if(replyHead>=0){const conversation=element('div',null,null,'stack');conversation.id='conversation';children.slice(replyHead).forEach(n=>conversation.append(n));root.append(conversation);}
  $('conversation-toggle').textContent='Collapse Conversation';$('conversation-toggle').setAttribute('aria-expanded','true');
  buttons($('detail')).forEach(b=>{const label=b.getAttribute('aria-label')||b.textContent.trim();b.title=b.getAttribute('aria-description')||label;b.addEventListener('click',()=>{
-  if(/^View (Notes|Question|Source) /.test(label)){const type=label.startsWith('View Notes')?'notes':label.startsWith('View Source')?'source':'qa';const code=label.replace(/^View (Notes|Question|Source) /,'').trim();const link=current.links.find(l=>l.type===type&&short(l.code)===code);if(link)return showMaterial(link.code);}
+  if(/^View (Notes|Question|Source) /.test(label)){const type=label.startsWith('View Notes')?'notes':label.startsWith('View Source')?'source':'qa';const code=label.replace(/^View (Notes|Question|Source) /,'').trim().split(' ')[0];const link=current.links.find(l=>l.type===type&&short(l.code)===code);if(link)return showMaterial(link.code);}
   if(/^(Unfollow|Follow) discussion$/.test(label)){if(following.has(current.key))following.delete(current.key);else following.add(current.key);toast('Following updated in this preview only.');return;}
   if(/bookmark/i.test(label)){if(bookmarks.has(current.key))bookmarks.delete(current.key);else bookmarks.add(current.key);toast('Bookmark updated in this preview only.');return;}
   toast('Preview only. No messages, reports, settings or links are sent or saved.');
