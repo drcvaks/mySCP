@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import {
   Avatar,
@@ -57,6 +58,7 @@ function slugify(value: string) {
 }
 
 export default function GlobalAdminScreen() {
+  const router = useRouter();
   const { profile, refreshProfile } = useAuthState();
   const { chaburos, loading, refresh } = useAppState();
   const [name, setName] = useState("");
@@ -301,6 +303,10 @@ export default function GlobalAdminScreen() {
 
       <PublicReviewCsvImport />
       <ContentLibraryImport />
+      <Card>
+        <SectionTitle icon="create-outline">Official Material Corrections</SectionTitle>
+        <Button label="Edit Notes & Q&A" icon="create-outline" variant="secondary" onPress={() => router.push("/official-material-editor")} />
+      </Card>
       <BmArchiveAdmin />
 
       <Card>

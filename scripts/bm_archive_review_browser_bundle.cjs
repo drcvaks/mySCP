@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
 const root=path.resolve(__dirname,'..');
 function extract(file,names,variables=[]){const text=fs.readFileSync(file,'utf8'),ast=ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  return ast.statements.filter(n=>ts.isFunctionDeclaration(n)&&names.includes(n.name?.text)||ts.isVariableStatement(n)&&n.declarationList.declarations.some(d=>variables.includes(d.name.getText(ast)))).map(n=>n.getText(ast)).join('\n');}
-function bundle(){
+function bundle(options={}){
  const overrides=new Map(),virtual=path.join(root,'tmp/bm-review-test-entry.tsx');
  overrides.set('expo-router','exports.useRouter=()=>({push:()=>{}});');
  overrides.set('@expo/vector-icons',`const R=require('react');exports.Ionicons=({name})=>R.createElement('span',{'aria-hidden':true},name==='checkbox'?'☑':name==='square-outline'?'☐':'•');`);
@@ -18,6 +18,8 @@ function bundle(){
  ${extract(path.join(root,'src/shared/components.tsx'),['Card','SectionTitle','MetaText','Pill','Button','Row','FilterChip','FormInput','TextArea','StatusBanner'],['localStyles'])}
  export const styles=globalStyles;`);
  overrides.set(virtual,`import React from 'react';import {createRoot} from 'react-dom/client';import {BmArchiveReviewAdmin} from '../src/shared/BmArchiveReviewAdmin';createRoot(document.getElementById('app')).render(<BmArchiveReviewAdmin/>);`);
+ for(const [key,value] of options.overrides||[])overrides.set(key,value);
+ if(options.entry)overrides.set(virtual,options.entry);
  const modules=new Map();
  function resolve(name,from){if(name==='react-native')return require.resolve('react-native-web');if(overrides.has(name))return name;
   const candidate=name.startsWith('.')?path.resolve(path.dirname(from),name):null;

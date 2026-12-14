@@ -429,7 +429,8 @@ export function FormInput({
   secureTextEntry,
   autoCapitalize = "none",
   keyboardType = "default",
-  textDirection
+  textDirection,
+  disabled = false
 }: {
   value: string;
   onChangeText: (value: string) => void;
@@ -439,11 +440,13 @@ export function FormInput({
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
   keyboardType?: "default" | "email-address" | "numeric" | "phone-pad" | "url";
   textDirection?: "ltr" | "rtl";
+  disabled?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
   return (
     <TextInput
       accessibilityLabel={placeholder}
+      editable={!disabled}
       autoCapitalize={autoCapitalize}
       keyboardType={keyboardType}
       multiline={multiline}
