@@ -28,6 +28,10 @@ async function main(){
      await page.locator('#conversation').waitFor();
      const text=await page.locator('#detail').innerText();
      assert(text.includes(thread.title));
+     const materialLabels = await page.locator('#detail [role="button"]').evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label')).filter(s => /^View (Notes|Source|Question) /.test(s || '')));
+     const rank = s => s.startsWith('View Notes ') ? 0 : s.startsWith('View Source ') ? 1 : 2;
+     assert.deepEqual(materialLabels.map(rank), materialLabels.map(rank).sort((a,b)=>a-b), 'Group Notes before sources and questions');
+     for (const label of materialLabels.filter(s=>s.startsWith('View Notes '))) assert(label.includes(' - '), 'Notes title missing');
      for(const m of thread.source_messages){
       assert(text.includes(m.date+' '+m.time),'Original local timestamp missing: '+m.message_id);
       // With no redaction required, the supplied original wording is unchanged.
