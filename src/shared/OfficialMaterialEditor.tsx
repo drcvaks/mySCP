@@ -11,6 +11,7 @@ import { Inline } from "./ui";
 import { theme } from "./theme";
 import { ImportDocument } from "./ImportDocument";
 import { OfficialPreviewEditor } from "./OfficialPreviewEditor";
+import { OfficialChunkPicker } from "./OfficialChunkPicker";
 import { materialTextStyle } from "./materialLanguages";
 import { chunkDisplayCode } from "./chunkLabels";
 import { correctBlock, correctionBlocks, correctSpan, OfficialCorrection, OfficialCorrectionState, OfficialMaterialEntry } from "./officialCorrections";
@@ -92,7 +93,7 @@ export function OfficialMaterialEditor() {
   }
   const programs = [...new Set(entries.map(e => e.program_id))], workbooks = [...new Set(entries.filter(e => e.program_id === program).map(e => e.workbook))];
   const visible = entries.filter(e => e.program_id === program && e.workbook === workbook && e.source_type === kind &&
-    (language === "en" || e.has_hebrew) && [e.code, e.title, e.section_title].join(" ").toLowerCase().includes(search.toLowerCase()));
+    (language === "en" || e.has_hebrew) && [e.code, e.title, e.section_title, `Section ${e.section}`].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
   const blocks = draft?.document ? correctionBlocks(draft.document) : [], selected = blocks.find(b => b.key === blockKey);
   const activeSpan = selected?.block.spans?.[spanIndex];
   const wide = width >= 1050;
@@ -113,12 +114,7 @@ export function OfficialMaterialEditor() {
       <Inline><Choices label="Material" value={kind} choices={[{ id: "notes", label: "Notes" }, { id: "qa", label: "Q&A" }]} disabled={busy} onChange={id => { void filter(() => setKind(id)); }} />
         <Choices label="Language" value={language} choices={[{ id: "en", label: "English" }, { id: "he", label: "Hebrew" }]} disabled={busy} onChange={id => { void filter(() => setLanguage(id as "en" | "he")); }} /></Inline>
       <FormInput value={search} onChangeText={setSearch} placeholder="Find a chunk or section" />
-      <ScrollView style={{ maxHeight: 210 }} contentContainerStyle={{ gap: 5 }}>
-        {visible.map(entry => <Pressable key={entry.id} disabled={busy} accessibilityRole="button" accessibilityLabel={`${chunkDisplayCode(entry.code)} - ${entry.title}`}
-          accessibilityState={{ selected: saved?.id === entry.id, disabled: busy }} onPress={() => { void open(entry); }} style={[s.entry, saved?.id === entry.id && s.entrySelected]}>
-          <Text style={s.entryTitle}>{chunkDisplayCode(entry.code)} - {entry.title}</Text><MetaText>{entry.section} · {entry.section_title}</MetaText>
-        </Pressable>)}
-      </ScrollView>
+      <OfficialChunkPicker entries={visible} selectedId={saved?.id} search={search} disabled={busy || imageBusy} onSelect={entry => { void open(entry); }} />
       {!visible.length && <MetaText>{busy ? "Loading material..." : language === "he" ? "No matching Hebrew material is available. English has not been substituted." : "No matching material."}</MetaText>}
     </View>
     {draft && saved ? <>

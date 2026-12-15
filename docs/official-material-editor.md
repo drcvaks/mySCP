@@ -12,6 +12,8 @@ The migration creates a private revision table and a Global Admin-only RPC. It d
 
 ## Correct Material
 
+The chunk picker uses expandable section folders, with canonical section titles, chunk counts and natural code ordering. Search automatically opens matching folders; the current chunk stays highlighted. Expanding/collapsing folders and searching do not discard unsaved corrections. Notes and Q&A retain their own section grouping, and the existing packet/program/language filters remain in effect. This navigation change requires no database migration.
+
 Select the learning program, packet, material type and language, then a chunk. On the website and PWA, type directly into the document. Select words and use the sticky toolbar for bold, italic or underline; direction and alignment apply to the selected paragraph(s). Undo/redo is local to the open editing session. Title and summary are plain-text fields styled in place above the material; the body toolbar is disabled while those fields are focused. The native app retains the existing passage-based correction controls.
 
 The direct editor uses [ProseMirror](https://prosemirror.net/docs/guide/) and maps back to the existing structured-document format, not a replacement HTML format. Its layout retains the Word paragraph/list/tab metadata, with the same Hebrew phrase isolation as the published renderer. List labels and footnote references are locked, but footnote text is editable directly. Pasting inserts text only, not external HTML, links or images. Enter adds a line break within the current paragraph; paragraph boundaries remain fixed to protect chunking and existing references.

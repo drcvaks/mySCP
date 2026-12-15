@@ -80,6 +80,14 @@ async function main(){
   await page.goto('https://editor.test/');
   await page.setContent('<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:14px;background:#f4f6fb"><main id="app" style="max-width:1250px;margin:auto"></main></body></html>');
   await page.evaluate(map=>window.__assetMap=map,assetMap);await page.addScriptTag({content:script});
+  const section=page.getByRole('button',{name:'Section '+entry.section+' - '+entry.section_title,exact:true});
+  await section.waitFor();assert.equal(await section.getAttribute('aria-expanded'),'false');
+  const find=page.getByRole('textbox',{name:'Find a chunk or section',exact:true});
+  await find.fill('no-such-material');await page.getByText('No matching material.',{exact:true}).waitFor();
+  await find.fill('Cloth');await page.getByRole('button',{name:entry.code.split('-')[1]+' - '+entry.title,exact:true}).waitFor();
+  assert.equal(await section.getAttribute('aria-expanded'),'true','Search automatically reveals matches');
+  await find.fill('');await section.click();assert.equal(await section.getAttribute('aria-expanded'),'false');
+  await section.click();
   await page.getByRole('button',{name:entry.code.split('-')[1]+' - '+entry.title,exact:true}).click();
   const save=page.getByRole('button',{name:'Save Corrections',exact:true});assert(await save.isDisabled());
   const initial=structuredClone(current['note-id/en'].state);
@@ -101,6 +109,9 @@ async function main(){
   await tool('Undo');assert.notEqual(await page.locator('.ProseMirror').innerHTML(),beforeUndo);
   await tool('Redo');assert.equal(await page.locator('.ProseMirror').innerHTML(),beforeUndo);
   await page.getByRole('textbox',{name:'Chunk title',exact:true}).fill('Corrected title');
+  await section.click();assert.equal(await section.getAttribute('aria-expanded'),'false');
+  await section.click();assert.equal(await page.getByRole('textbox',{name:'Chunk title',exact:true}).inputValue(),'Corrected title','Folder browsing preserves unsaved edits');
+  assert.equal(await page.getByRole('button',{name:entry.code.split('-')[1]+' - '+entry.title,exact:true}).getAttribute('aria-current'),'true');
   await page.locator('.ProseMirror').waitFor();
   assert((await page.locator('.ProseMirror').innerText()).includes('Corrected wording with Hebrew'));
   assert(await page.locator('.ProseMirror u').count());assert(await page.locator('.ProseMirror strong').count());assert(await page.locator('.ProseMirror em').count());
@@ -183,6 +194,7 @@ async function main(){
   }
   await page.getByRole('radio',{name:'Q&A',exact:true}).click();
   await page.getByRole('radio',{name:'Hebrew',exact:true}).click();
+  await page.getByRole('button',{name:'Section '+qentry.section+' - '+qentry.section_title,exact:true}).click();
   await page.getByRole('button',{name:qentry.code.split('-')[1]+' - '+qentry.title,exact:true}).click();
   assert.equal(await page.getByRole('textbox',{name:'Chunk title',exact:true}).inputValue(),he.chunk_title);
   assert.equal(await page.getByRole('textbox',{name:'Chunk title',exact:true}).evaluate(e=>getComputedStyle(e).textAlign),'right');
