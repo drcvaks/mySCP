@@ -39,6 +39,8 @@ import { canAccessBeisMidrash } from "../../src/shared/permissions";
 import { hebrewSectionLabels, loadMaterialLanguage, MaterialLanguage, materialLanguageName, materialTextStyle } from "../../src/shared/materialLanguages";
 import { buildPublishedCategoryTitle, defaultPacketTitle } from "../../src/shared/packetTitles";
 import { useMaterialLanguagePreference } from "../../src/shared/useMaterialLanguagePreference";
+import { sourceSheetsForNote } from "../../src/shared/noteSourceSheets";
+import { NoteSourceReferences } from "../../src/shared/NoteSourceReferences";
 
 type BuilderCategory = Extract<ContentSourceType, "notes" | "qa" | "source">;
 type PacketListItem = ReviewPacket & { categories: BuilderCategory[]; itemCount: number };
@@ -103,6 +105,8 @@ export default function ShiurBuilderScreen() {
   const reviewWeeks = buildProgramWeeks(selectedProgramId, currentReviewWeek, Math.max(currentReviewWeek, week));
   const activeCategoryConfig = builderCategories.find((category) => category.key === activeCategory) ?? builderCategories[0];
   const chunkById = useMemo(() => new Map(chunks.map((chunk) => [chunk.id, chunk])), [chunks]);
+  const sourceSheetsByNoteId = useMemo(() => new Map(chunks.filter(chunk => chunk.sourceType === "notes")
+    .map(note => [note.id, sourceSheetsForNote(note, chunkById, links)])), [chunks, chunkById, links]);
   const selectedChunks = selectedIds.map((id) => chunkById.get(id)).filter((chunk): chunk is ContentChunk => Boolean(chunk));
   const selectedCategoryChunks = selectedChunks.filter((chunk) => chunk.sourceType === activeCategory);
   const categoryCounts = builderCategories.map((category) => ({
@@ -1274,7 +1278,7 @@ export default function ShiurBuilderScreen() {
               <PacketDocumentHeader language={contentLanguage} title={buildPublishedCategoryTitle(title, activeCategoryConfig.label, contentLanguage)}
                 meta={`${managedChaburah?.name ?? "My Chaburah"} - Week ${week}`} />
               {selectedCategoryChunks.map((chunk, index) => (
-                <DocumentChunk key={chunk.id} chunk={chunk} coverage={coverageByChunkId.get(chunk.id) ?? []} index={index} showCoverageState showHeading={includesChunkHeading(chunk, chunkHeadingOptions)} />
+                <DocumentChunk key={chunk.id} chunk={chunk} sources={sourceSheetsByNoteId.get(chunk.id)} coverage={coverageByChunkId.get(chunk.id) ?? []} index={index} showCoverageState showHeading={includesChunkHeading(chunk, chunkHeadingOptions)} />
               ))}
             </View>
           </View>
@@ -1341,6 +1345,7 @@ export default function ShiurBuilderScreen() {
                       <DocumentChunk
                         key={chunk.id}
                         chunk={chunk}
+                        sources={sourceSheetsByNoteId.get(chunk.id)}
                         coverage={coverageByChunkId.get(chunk.id) ?? []}
                         index={index}
                         showCoverageState
@@ -1413,6 +1418,7 @@ function BuilderIconButton({ label, icon, onPress, disabled = false }: {
 
 function DocumentChunk({
   chunk,
+  sources = [],
   coverage = [],
   index,
   showCoverageState = false,
@@ -1420,6 +1426,7 @@ function DocumentChunk({
   showHeading = true
 }: {
   chunk: ContentChunk;
+  sources?: ContentChunk[];
   coverage?: ReviewPacketCoverage[];
   index: number;
   showCoverageState?: boolean;
@@ -1478,6 +1485,7 @@ function DocumentChunk({
           </Text>
         );
       })}
+      <NoteSourceReferences note={chunk} sources={sources} />
     </View>
   );
 }
