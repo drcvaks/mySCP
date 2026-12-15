@@ -5,4 +5,5 @@ export interface OfficialPreviewEditorProps {
   sessionKey: string;
   disabled: boolean;
   onChange: (value: OfficialCorrectionState) => void;
+  onBusyChange?: (busy: boolean) => void;
 }

@@ -392,6 +392,7 @@ export interface Database {
       };
     };
     Functions: {
+      official_material_image: { Args: { action: string; payload: Json }; Returns: Json };
       official_material_editor: {
         Args: { action: string; target_id?: string | null; selected_language?: string; payload?: Json };
         Returns: Json;

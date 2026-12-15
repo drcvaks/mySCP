@@ -24,8 +24,10 @@ function spans(parts: ImportSpan[]) {
 function blockHtml(block: ImportBlock, small = false) {
   if (block.kind === "image") {
     if (!safeImageUri(block.uri)) return "";
-    return '<div style="text-align:center;margin:12px 0"><img alt="' + escape(block.alt) +
-      '" src="' + escape(block.uri) + '" style="display:block;margin:auto;width:100%;max-width:' +
+    const alignment = block.alignment === "left" || block.alignment === "right" ? block.alignment : "center";
+    const margin = alignment === "left" ? "0 auto 0 0" : alignment === "right" ? "0 0 0 auto" : "auto";
+    return '<div style="text-align:' + alignment + ';margin:12px 0"><img alt="' + escape(block.alt) +
+      '" src="' + escape(block.uri) + '" style="display:block;margin:' + margin + ';width:100%;max-width:' +
       size(block.displayWidth, 816) + 'px;height:auto" /></div>';
   }
   const list = block.kind === "list" || block.kind === "question";

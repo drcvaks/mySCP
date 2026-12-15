@@ -15,7 +15,12 @@ const script=bundle({
   ['@react-navigation/native',`exports.useNavigation=()=>({dispatch:()=>{}});exports.usePreventRemove=()=>{};`],
   ['@expo/vector-icons',`const R=require('react');const Icon=({name})=>R.createElement('span',{'aria-hidden':true},name==='checkbox'?'☑':name==='square-outline'?'☐':'•');exports.Ionicons=Icon;exports.MaterialCommunityIcons=Icon;`],
   [path.join(root,'src/state/AuthState.tsx'),`exports.useAuthState=()=>({profile:{role:window.__role||'global_admin'}});`],
-  [path.join(root,'src/lib/supabase.ts'),`exports.supabase={rpc:(_,args)=>window.__editorRpc(args)};`],
+  [path.join(root,'src/lib/supabase.ts'),`exports.supabase={rpc:(rpc,args)=>window.__editorRpc({...args,rpc}),storage:{from:()=>({
+   download:async path=>window.__assetMap[path]?{data:await (await fetch(window.__assetMap[path])).blob(),error:null}:{data:null,error:{message:'Not found'}},
+   upload:async(path,bytes,options)=>{if(window.__assetMap[path])return {error:{message:'Already exists'}};const blob=new Blob([bytes],{type:options.contentType});
+    const uri=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(blob)});
+    window.__assetMap[path]=uri;(window.__uploadedPaths??=[]).push(path);return {data:{path},error:null};}
+  })}};`],
   [path.join(root,'src/shared/documentAssets.ts'),`exports.resolveDocumentAssets=async docs=>docs.map(doc=>({...doc,blocks:doc.blocks.map(b=>b.kind==='image'?{...b,uri:window.__assetMap[b.storagePath]}:b)}));`]
  ]
 });
@@ -38,9 +43,11 @@ async function selectText(page,key,needle){
 }
 async function main(){
  const safari=process.argv.includes('--webkit');
+ const pictures=process.argv.includes('--images');
  const browser=await (safari?webkit.launch({headless:true}):chromium.launch({channel:'msedge',headless:true}));
  try{for(const width of [1440,390]){
-  const page=await browser.newPage({viewport:{width,height:1000},isMobile:width<600,hasTouch:width<600}),errors=[],writes=[],history=[];
+  const page=await browser.newPage({viewport:{width,height:1000},isMobile:width<600,hasTouch:width<600}),errors=[],writes=[],history=[],assets=new Map();
+  let assetCalls=0;
   const tool=async name=>width<600?page.getByRole('button',{name,exact:true}).tap():page.getByRole('button',{name,exact:true}).click();
   const current={
    'note-id/en':{id:entry.id,code:entry.code,language:'en',token:'v0',state:{title:note.chunk_title,summary:note.chunk_summary||'',document:structuredClone(note.content_document)}},
@@ -49,6 +56,12 @@ async function main(){
   };
   await page.exposeFunction('__editorRpc',async args=>{
    const {action,target_id,selected_language,payload}=args,key=target_id+'/'+selected_language;
+   if(args.rpc==='official_material_image'){
+    assetCalls++;
+    if(action==='prepare'){const bytes=Buffer.from(payload.base64,'base64');const sha=require('node:crypto').createHash('sha256').update(bytes).digest('hex');assert(payload.storagePath.includes(sha));assets.set(payload.storagePath,payload);}
+    else assert(assets.has(payload.storagePath));
+    return {data:{storagePath:payload.storagePath,ready:action==='finish'},error:null};
+   }
    let data;
    if(action==='list')data=[entry,qentry];
    else if(action==='get')data=current[key];
@@ -63,6 +76,8 @@ async function main(){
   });
   page.on('pageerror',e=>{errors.push(e.message);console.error('Editor page:',e.message);});page.on('dialog',d=>d.accept());
   await page.route('**/*',r=>r.abort());
+  await page.route('https://editor.test/**',r=>r.fulfill({contentType:'text/html',body:'<html></html>'}));
+  await page.goto('https://editor.test/');
   await page.setContent('<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:14px;background:#f4f6fb"><main id="app" style="max-width:1250px;margin:auto"></main></body></html>');
   await page.evaluate(map=>window.__assetMap=map,assetMap);await page.addScriptTag({content:script});
   await page.getByRole('button',{name:entry.code.split('-')[1]+' - '+entry.title,exact:true}).click();
@@ -125,6 +140,47 @@ async function main(){
   assert(await save.isDisabled(),'Restoring must need explicit approval');
   await page.getByRole('button',{name:'Discard Changes',exact:true}).click();
   assert.equal(await page.getByRole('textbox',{name:'Chunk title',exact:true}).inputValue(),'Corrected title');
+  if(pictures){
+   const png=pkg.assets.find(a=>a.contentType==='image/png'),file={name:'diagram.png',mimeType:'image/png',buffer:Buffer.from(png.base64||fs.readFileSync(path.join('tmp/shiur-import-preview/challah-part2/import',png.file)).toString('base64'),'base64')};
+   await selectText(page,'body-'+index,'Corrected');await tool('Add Picture');
+   const dialog=page.getByRole('dialog',{name:'Add Picture',exact:true});await dialog.waitFor();
+   await dialog.getByLabel('Picture file',{exact:true}).setInputFiles({name:'bad.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg/>')});
+   await dialog.getByRole('alert').waitFor();assert.equal(assetCalls,0,'Invalid image never reaches storage');
+   await dialog.getByLabel('Picture file',{exact:true}).setInputFiles(file);
+   await dialog.getByLabel('Picture description',{exact:true}).fill('New diagram');
+   await dialog.getByLabel('Picture width (pixels)',{exact:true}).fill('200');
+   await dialog.getByLabel('Picture alignment',{exact:true}).selectOption('right');
+   fs.mkdirSync('tmp/official-material-editor-qa',{recursive:true});
+   await page.screenshot({path:path.resolve('tmp/official-material-editor-qa/picture-dialog-'+width+'.png')});
+   assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Picture dialog fits viewport');
+   await dialog.getByRole('button',{name:'Apply Picture',exact:true}).click();await dialog.waitFor({state:'hidden'});
+   assert.equal(await page.locator('[data-editor-image]').count(),2);assert.equal(writes.length,1,'Uploading does not publish');
+   assert.equal(await page.evaluate(()=>window.__uploadedPaths.length),1);
+   await tool('Undo');assert.equal(await page.locator('[data-editor-image]').count(),1);
+   await tool('Redo');assert.equal(await page.locator('[data-editor-image]').count(),2);
+   await tool('Edit Picture');const edit=page.getByRole('dialog',{name:'Edit Picture',exact:true});
+   await edit.getByLabel('Picture width (pixels)',{exact:true}).fill('160');await edit.getByLabel('Picture alignment',{exact:true}).selectOption('left');
+   await edit.getByRole('button',{name:'Apply Picture',exact:true}).click();await edit.waitFor({state:'hidden'});
+   assert.equal(await page.locator('[data-editor-image^="added-"] img').evaluate(i=>getComputedStyle(i).maxWidth),'160px');
+   const originalKey='body-'+note.content_document.blocks.findIndex(b=>b.kind==='image');
+   await page.locator(`[data-editor-image="${originalKey}"] img`).click();await tool('Edit Picture');
+   await edit.getByLabel('Picture file',{exact:true}).setInputFiles(file);
+   await edit.getByLabel('Picture description',{exact:true}).fill('Replacement diagram');
+   await edit.getByRole('button',{name:'Apply Picture',exact:true}).click();await edit.waitFor({state:'hidden'});
+   assert.equal(await page.evaluate(()=>window.__uploadedPaths.length),1,'Repeated image reuses the immutable file');
+   assert(await save.isDisabled());await page.getByRole('textbox',{name:'Reason for correction',exact:true}).fill('Add and replace diagram');
+   await page.getByRole('checkbox',{name:'I understand existing published packets will also change',exact:true}).click();await save.click();
+   await page.getByText('Corrections saved. Existing links and the other language are unchanged.',{exact:true}).waitFor();
+   const savedImages=current['note-id/en'].state.document.blocks.filter(b=>b.kind==='image');assert.equal(savedImages.length,2);
+   assert.equal(savedImages[0].storagePath,savedImages[1].storagePath);assert(savedImages.every(b=>!b.uri&&b.imageId));
+   await page.getByRole('button',{name:'Revision History',exact:true}).click();await page.getByRole('button',{name:'Review Previous Version',exact:true}).last().click();
+   assert.equal(await page.locator('[data-editor-image]').count(),1,'Earlier picture restored for review');assert(await save.isDisabled());
+   await page.getByRole('checkbox',{name:'I understand existing published packets will also change',exact:true}).click();await save.click();
+   await page.getByText('Corrections saved. Existing links and the other language are unchanged.',{exact:true}).waitFor();
+   assert.deepEqual(current['note-id/en'].state.document.blocks.filter(b=>b.kind==='image'),initial.document.blocks.filter(b=>b.kind==='image'));
+   assert.equal(await page.evaluate(()=>window.__uploadedPaths.length),1,'Restoring history never deletes stored pictures');
+   await tool('Add Picture');await page.getByRole('dialog',{name:'Add Picture',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();
+  }
   await page.getByRole('radio',{name:'Q&A',exact:true}).click();
   await page.getByRole('radio',{name:'Hebrew',exact:true}).click();
   await page.getByRole('button',{name:qentry.code.split('-')[1]+' - '+qentry.title,exact:true}).click();
@@ -139,7 +195,7 @@ async function main(){
   assert.equal(await page.locator('.ProseMirror strong').first().textContent(),'תיקון');
   await page.screenshot({path:path.resolve('tmp/official-material-editor-qa/hebrew-inline-editor-'+width+'.png'),fullPage:true});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Hebrew editor overflow');
-  assert.equal(writes.length,1,'No save merely from selecting language or reviewing history');
+  assert.equal(writes.length,pictures?3:1,'No save merely from selecting language or reviewing history');
   assert.deepEqual(errors,[]);await page.close();
   console.log('PASS '+width+'px: direct typing, selected-word B/I/U, selection/caret persistence, undo/redo, direction/alignment, images/footnotes, guarded save, history restore, Hebrew editing and no overflow.');
  }

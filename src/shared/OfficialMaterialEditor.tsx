@@ -43,11 +43,12 @@ export function OfficialMaterialEditor() {
   const [kind, setKind] = useState("notes"), [language, setLanguage] = useState<"en" | "he">("en"), [search, setSearch] = useState("");
   const [saved, setSaved] = useState<OfficialCorrection | null>(null), [draft, setDraft] = useState<OfficialCorrectionState | null>(null);
   const [blockKey, setBlockKey] = useState(""), [spanIndex, setSpanIndex] = useState(0), [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [error, setError] = useState("");
+  const [imageBusy, setImageBusy] = useState(false);
   const [reason, setReason] = useState(""), [acknowledged, setAcknowledged] = useState(false), [history, setHistory] = useState<Revision[]>([]), [showHistory, setShowHistory] = useState(false);
   const [showPreview, setShowPreview] = useState(false), lock = useRef(false);
   const dirty = !!saved && !!draft && JSON.stringify(saved.state) !== JSON.stringify(draft);
-  usePreventRemove(dirty, ({ data }) => {
-    if (lock.current) return;
+  usePreventRemove(dirty || imageBusy, ({ data }) => {
+    if (lock.current || imageBusy) return;
     void confirm("Discard your unsaved corrections?").then(ok => { if (ok) navigation.dispatch(data.action); });
   });
   async function run(work: () => Promise<void>) {
@@ -62,10 +63,10 @@ export function OfficialMaterialEditor() {
     setProgram(selected); setWorkbook(rows.find(r => r.program_id === selected)?.workbook ?? "");
   }); }, [profile?.role]);
   useEffect(() => {
-    if (!dirty || Platform.OS !== "web") return;
+    if ((!dirty && !imageBusy) || Platform.OS !== "web") return;
     const prevent = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
     window.addEventListener("beforeunload", prevent); return () => window.removeEventListener("beforeunload", prevent);
-  }, [dirty]);
+  }, [dirty, imageBusy]);
   if (profile?.role !== "global_admin") return null;
   function edit(next: OfficialCorrectionState) { setDraft(next); setAcknowledged(false); }
   function load(next: OfficialCorrection) {
@@ -73,15 +74,15 @@ export function OfficialMaterialEditor() {
   }
   async function discard() { return !dirty || await confirm("Discard your unsaved corrections?"); }
   async function filter(change: () => void) {
-    if (busy || !await discard()) return;
+    if (busy || imageBusy || !await discard()) return;
     setSaved(null); setDraft(null); setError(""); setMessage(""); setSearch(""); change();
   }
   async function open(entry: OfficialMaterialEntry) {
-    if (busy || !await discard()) return;
+    if (busy || imageBusy || !await discard()) return;
     void run(async () => load(await request<OfficialCorrection>("get", entry.id, language)));
   }
   async function save() {
-    if (!saved || !draft || !dirty || !acknowledged || !reason.trim() || busy) return;
+    if (!saved || !draft || !dirty || !acknowledged || !reason.trim() || busy || imageBusy) return;
     if (!await confirm(`Save corrections to ${saved.code} (${language === "he" ? "Hebrew" : "English"})? Existing published packets using this language will show the corrected text when reopened. Printed and downloaded copies will not change.`)) return;
     void run(async () => {
       const next = await request<OfficialCorrection>("save", saved.id, language, { state: draft, token: saved.token, reason, acknowledged: true });
@@ -123,7 +124,7 @@ export function OfficialMaterialEditor() {
     {draft && saved ? <>
       <View style={s.warning}><Ionicons name="warning-outline" size={20} color={theme.colors.accentText} /><Text style={[styles.body, { flex: 1 }]}>Corrections also update existing published packets in this language. Printed and downloaded copies stay unchanged.</Text></View>
       {Platform.OS === "web" && draft.document ? <OfficialPreviewEditor value={draft} language={language} sessionKey={`${saved.id}/${saved.language}/${saved.token}`}
-        disabled={busy} onChange={edit} /> : <View style={{ flexDirection: wide ? "row" : "column", gap: 20, alignItems: "flex-start" }}>
+        disabled={busy || imageBusy} onChange={edit} onBusyChange={setImageBusy} /> : <View style={{ flexDirection: wide ? "row" : "column", gap: 20, alignItems: "flex-start" }}>
         <View style={{ flex: wide ? 1 : undefined, width: wide ? undefined : "100%", minWidth: 0, gap: 12 }}>
           <SectionTitle>Correction</SectionTitle>
           <FormInput disabled={busy} value={draft.title} onChangeText={title => edit({ ...draft, title })} placeholder="Chunk title" textDirection={language === "he" ? "rtl" : "ltr"} />
@@ -174,7 +175,7 @@ export function OfficialMaterialEditor() {
           <Ionicons name={acknowledged ? "checkbox" : "square-outline"} size={22} color={theme.colors.primary} />
           <Text style={[styles.body, { flex: 1 }]}>I understand existing published packets will also change.</Text>
         </Pressable>
-        <Inline><Button label={busy ? "Working..." : "Save Corrections"} icon="save-outline" disabled={busy || !dirty || !acknowledged || !reason.trim()} onPress={() => { void save(); }} />
+        <Inline><Button label={busy ? "Working..." : "Save Corrections"} icon="save-outline" disabled={busy || imageBusy || !dirty || !acknowledged || !reason.trim()} onPress={() => { void save(); }} />
           <Button label="Discard Changes" icon="arrow-undo-outline" variant="secondary" disabled={busy || !dirty} onPress={() => { void discard().then(ok => { if (ok) load(saved); }); }} />
           <Button label="Revision History" icon="time-outline" variant="secondary" disabled={busy} onPress={() => { void run(async () => { setHistory(await request<Revision[]>("history", saved.id, language)); setShowHistory(true); }); }} />
           <Button label="Reload" icon="refresh-outline" variant="ghost" disabled={busy} onPress={() => { void discard().then(ok => { if (ok) void run(async () => load(await request<OfficialCorrection>("get", saved.id, language))); }); }} /></Inline>

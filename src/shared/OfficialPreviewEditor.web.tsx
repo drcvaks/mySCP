@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { EditorView } from "prosemirror-view";
-import { EditorState, type Command } from "prosemirror-state";
+import { EditorState, NodeSelection, type Command } from "prosemirror-state";
 import { baseKeymap, toggleMark } from "prosemirror-commands";
 import { history, undo, redo, undoDepth, redoDepth } from "prosemirror-history";
 import { keymap } from "prosemirror-keymap";
@@ -9,10 +9,11 @@ import { officialPreviewModel, previewMarkActive } from "./officialPreviewModel"
 import { resolveDocumentAssets } from "./documentAssets";
 import type { RichContentDocument } from "./documentContent";
 import type { OfficialPreviewEditorProps } from "./OfficialPreviewEditor.types";
+import { OfficialPictureDialog, type PictureEdit, type PictureTarget } from "./OfficialPictureDialog.web";
 
 type Toolbar = { bold: boolean; italic: boolean; underline: boolean; rtl: boolean; alignment: string; undo: boolean; redo: boolean };
 const emptyToolbar: Toolbar = { bold: false, italic: false, underline: false, rtl: false, alignment: "left", undo: false, redo: false };
-export function OfficialPreviewEditor({ value, language, sessionKey, disabled, onChange }: OfficialPreviewEditorProps) {
+export function OfficialPreviewEditor({ value, language, sessionKey, disabled, onChange, onBusyChange }: OfficialPreviewEditorProps) {
   const mount = useRef<HTMLDivElement>(null), view = useRef<EditorView | null>(null);
   const titleInput = useRef<HTMLTextAreaElement>(null), summaryInput = useRef<HTMLTextAreaElement>(null);
   useExpandingField(titleInput, value.title); useExpandingField(summaryInput, value.summary);
@@ -21,8 +22,12 @@ export function OfficialPreviewEditor({ value, language, sessionKey, disabled, o
   const release = useRef<(() => void) | null>(null);
   const disabledRef = useRef(disabled), [toolbar, setToolbar] = useState(emptyToolbar), [notice, setNotice] = useState("");
   const [metadataFocused, setMetadataFocused] = useState(false);
+  const modelRef = useRef<ReturnType<typeof officialPreviewModel> | null>(null);
+  const [selectedPicture, setSelectedPicture] = useState<PictureTarget | null>(null), [pictureDialog, setPictureDialog] = useState<PictureTarget | null>(null);
   current.current = value; change.current = onChange; disabledRef.current = disabled;
   function updateToolbar(state: EditorState) {
+    const selected = state.selection instanceof NodeSelection && state.selection.node.type.name === "image" ? state.selection.node : null;
+    setSelectedPicture(selected ? { key: selected.attrs.key, picture: modelRef.current!.pictureFor(selected), uri: selected.attrs.uri } : null);
     const marks = state.storedMarks ?? (state.selection.empty ? state.selection.$from.marks() : []);
     const active = (name: string) => state.selection.empty ? previewMarkActive(marks, name) : state.doc.rangeHasMark(state.selection.from, state.selection.to, state.schema.marks[name]);
     const paragraph = state.selection.$from.parent;
@@ -36,7 +41,8 @@ export function OfficialPreviewEditor({ value, language, sessionKey, disabled, o
     release.current?.(); mount.current.replaceChildren();
     loadedKey.current = sessionKey; loaded.current = value.document; emitted.current = null; setNotice("");
     let active = true;
-    const model = officialPreviewModel(value.document, () => setNotice("Images, numbering, paragraph boundaries and footnote references are protected. Edit the surrounding text instead."));
+    const model = officialPreviewModel(value.document, () => setNotice("Numbering, paragraph boundaries and footnote references are protected. Use the picture controls to add or replace images."));
+    modelRef.current = model;
     const lineBreak: Command = (state, dispatch) => {
       if (!state.selection.$from.parent.isTextblock) return false;
       dispatch?.(state.tr.replaceSelectionWith(state.schema.nodes.hard_break.create(null, null, state.storedMarks ?? state.selection.$from.marks())).scrollIntoView());
@@ -70,6 +76,10 @@ export function OfficialPreviewEditor({ value, language, sessionKey, disabled, o
         editor.dispatch(editor.state.tr.insertText(text.replace(/\r\n?/g, "\n"), from, to)); return true;
       },
       handleDrop: () => true,
+      handleClickOn(editor, pos, node) {
+        if (node.type.name !== "image") return false;
+        editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos))); return true;
+      },
       handleClick(_editor, _pos, event) {
         if ((event.target as HTMLElement).closest("a")) { event.preventDefault(); return true; }
         return false;
@@ -112,7 +122,36 @@ export function OfficialPreviewEditor({ value, language, sessionKey, disabled, o
     });
   }
   function mark(name: "bold" | "italic" | "underline") { if (view.current) command(toggleMark(view.current.state.schema.marks[name])); }
-  const toolsDisabled = disabled || metadataFocused;
+  function addPicture() {
+    const editor = view.current;
+    if (!editor) return;
+    const selection = editor.state.selection;
+    const key = selection instanceof NodeSelection ? selection.node.attrs.key : selection.$from.parent.attrs.key;
+    setPictureDialog({ anchorKey: !metadataFocused && (key?.startsWith("body-") || key?.startsWith("added-")) ? key : undefined });
+  }
+  function applyPicture(edit: PictureEdit) {
+    const editor = view.current;
+    if (!editor || !modelRef.current) throw new Error("Material changed. Reopen the picture controls.");
+    const transaction = editor.state.tr;
+    let pos: number | undefined, end = editor.state.doc.content.size;
+    editor.state.doc.forEach((node, offset) => {
+      if (node.type.name === "footnote_heading") end = Math.min(end, offset);
+      if (node.attrs.key === (edit.target.key ?? edit.target.anchorKey)) pos = offset;
+    });
+    if (edit.target.key) {
+      if (pos === undefined) throw new Error("Picture no longer exists. Reopen its controls.");
+      const original = editor.state.doc.nodeAt(pos)!;
+      transaction.setNodeMarkup(pos, undefined, { ...original.attrs, picture: edit.picture, uri: edit.uri ?? original.attrs.uri });
+    } else {
+      if (edit.position === "end" || pos === undefined) pos = end;
+      else if (edit.position === "after") pos += editor.state.doc.nodeAt(pos)!.nodeSize;
+      transaction.insert(pos, editor.state.schema.nodes.image.create({ key: `added-${crypto.randomUUID()}`, picture: edit.picture, uri: edit.uri ?? "" }));
+    }
+    const next = transaction.setSelection(NodeSelection.create(transaction.doc, pos!)).scrollIntoView();
+    editor.dispatch(next); editor.focus();
+    if (!editor.state.doc.eq(next.doc)) throw new Error("Picture could not be applied. Existing material was preserved.");
+  }
+  const toolsDisabled = disabled || metadataFocused || !!selectedPicture;
   return <div className="official-preview-editor">
     <style>{CSS}</style>
     <div className="official-preview-toolbar" role="toolbar" aria-label="Document formatting">
@@ -124,10 +163,14 @@ export function OfficialPreviewEditor({ value, language, sessionKey, disabled, o
       <Tool label="Right to left" icon="format-pilcrow-arrow-left" active={toolbar.rtl} disabled={toolsDisabled} press={() => paragraph({ rtl: true, alignment: "right" })} />
       {(["left", "center", "right"] as const).map(alignment => <Tool key={alignment} label={`Align ${alignment}`} icon={`format-align-${alignment}`} active={toolbar.alignment === alignment} disabled={toolsDisabled} press={() => paragraph({ alignment })} />)}
       <span className="official-toolbar-divider" />
-      <Tool label="Undo" icon="undo" disabled={toolsDisabled || !toolbar.undo} press={() => command(undo)} />
-      <Tool label="Redo" icon="redo" disabled={toolsDisabled || !toolbar.redo} press={() => command(redo)} />
+      <Tool label="Undo" icon="undo" disabled={disabled || metadataFocused || !toolbar.undo} press={() => command(undo)} />
+      <Tool label="Redo" icon="redo" disabled={disabled || metadataFocused || !toolbar.redo} press={() => command(redo)} />
+      <span className="official-toolbar-divider" />
+      <Tool label="Add Picture" caption="Add Picture" icon="image-plus" disabled={disabled} press={addPicture} />
+      {selectedPicture && <Tool label="Edit Picture" caption="Edit Picture" icon="image-edit" disabled={disabled} press={() => setPictureDialog(selectedPicture)} />}
     </div>
     {notice && <p className="official-editor-notice" role="status">{notice}</p>}
+    {pictureDialog && <OfficialPictureDialog target={pictureDialog} close={() => setPictureDialog(null)} apply={applyPicture} onBusy={value => onBusyChange?.(value)} />}
     <div className="official-editor-page" dir={language === "he" ? "rtl" : "ltr"} style={{ textAlign: language === "he" ? "right" : "left" }}>
       <textarea ref={titleInput} className="official-editor-title" aria-label="Chunk title" placeholder="Chunk title" rows={1} value={value.title} disabled={disabled} onFocus={() => setMetadataFocused(true)} onChange={event => onChange({ ...value, title: event.target.value.replace(/[\r\n]+/g, " ") })} />
       <textarea ref={summaryInput} className="official-editor-summary" aria-label="Chunk summary" placeholder="Chunk summary" value={value.summary} disabled={disabled} rows={2} onFocus={() => setMetadataFocused(true)} onChange={event => onChange({ ...value, summary: event.target.value })} />
@@ -147,10 +190,11 @@ function useExpandingField(ref: RefObject<HTMLTextAreaElement | null>, value: st
     observer?.observe(field); return () => observer?.disconnect();
   }, [ref, value]);
 }
-function Tool({ label, icon, active, disabled, press }: { label: string; icon: keyof typeof MaterialCommunityIcons.glyphMap; active?: boolean; disabled: boolean; press: () => void }) {
+function Tool({ label, icon, active, disabled, press, caption }: { label: string; icon: keyof typeof MaterialCommunityIcons.glyphMap; active?: boolean; disabled: boolean; press: () => void; caption?: string }) {
   return <button type="button" className="official-editor-tool" title={label} aria-label={label} aria-pressed={active} disabled={disabled}
-    onMouseDown={event => event.preventDefault()} onClick={press}>
+    style={caption ? { width: "auto", padding: "0 9px", gap: 6 } : undefined} onMouseDown={event => event.preventDefault()} onClick={press}>
     <MaterialCommunityIcons name={icon} size={19} color={active ? "#FFFFFF" : "#172033"} />
+    {caption && <span>{caption}</span>}
   </button>;
 }
 const CSS = `
@@ -171,5 +215,12 @@ const CSS = `
 .official-edit-paragraph{position:relative}.official-edit-paragraph:hover{background:#f7faff}.official-edit-paragraph img{max-width:100%}
 .official-preview-editor .ProseMirror .ProseMirror-selectednode{outline:2px solid #315df1}
 .official-editor-notice{font:13px/1.5 Arial,sans-serif;color:#8a5a00;margin:6px 0;letter-spacing:0}
+.official-picture-dialog{box-sizing:border-box;width:520px;max-width:calc(100vw - 24px);max-height:85dvh;overflow:auto;border:1px solid #b8cbe4;border-radius:6px;padding:20px;color:#172033;background:#fff;font:14px/1.5 Arial,sans-serif;letter-spacing:0}
+.official-picture-dialog::backdrop{background:#101e3d88}.official-picture-dialog h2{font-size:19px;margin:0 0 14px}
+.official-picture-dialog label{display:flex;flex-direction:column;gap:5px;margin:10px 0;font-weight:600}
+.official-picture-dialog input:not([type=range]),.official-picture-dialog select{box-sizing:border-box;max-width:100%;min-height:36px;padding:7px;border:1px solid #c5d2e8;border-radius:4px;font:14px Arial,sans-serif}
+.official-picture-dialog input[type=range]{width:100%}.official-picture-dialog button{min-height:38px;padding:7px 12px;border:1px solid #c5d2e8;border-radius:4px;background:#fff;color:#172033;font-weight:600;cursor:pointer}
+.official-picture-dialog button.primary{background:#062a72;color:#fff}.official-picture-dialog button:disabled{opacity:.45;cursor:default}
+.official-picture-preview{max-height:220px;overflow:auto;padding:10px 0}.official-picture-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.official-picture-error{color:#a21d28}
 @media(max-width:600px){.official-editor-page{padding:14px 12px}.official-preview-toolbar{gap:2px}.official-toolbar-divider{margin:0 2px}}
 `;

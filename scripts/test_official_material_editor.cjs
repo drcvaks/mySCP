@@ -11,6 +11,10 @@ async function main() {
   await db.exec(languageSQL);
   await db.exec(fs.readFileSync('supabase/migrations/202612130001_official_material_editor.sql', 'utf8'));
   await db.exec(fs.readFileSync('supabase/migrations/202612140001_official_preview_editing.sql', 'utf8'));
+  if(process.argv.includes('--images')){
+    const sql=fs.readFileSync('supabase/migrations/202612140002_official_editor_images.sql','utf8');
+    try{await db.exec(sql);}catch(e){console.error('Migration error',e.position,e.internalPosition,e.internalQuery,sql.slice(+e.position-120,+e.position+120));throw e;}
+  }
   for(const file of ['challah-part1/import/payload.json','challah-part2/import/payload.json','challah-part3/import/mySCP_Challah_Part3_Reviewed.myscp.json','challah-hebrew-part1/import/payload.json']){
     const pkg=read('tmp/shiur-import-preview/'+file);
     for(const chunk of (Array.isArray(pkg)?pkg:pkg.chunks).filter(c=>['notes','qa'].includes(c.source_type))){
@@ -111,9 +115,67 @@ async function main() {
   await db.exec('set role authenticated');
   const legacy = await req('get', ids[2]); const legacyChange = {...legacy.state, markdown:'**Keep bold** corrected text'};
   await save(legacy, legacyChange);
+  const imageRequest=async(action,payload)=>(await db.query('select public.official_material_image($1,$2::jsonb) result',[action,JSON.stringify(payload)])).rows[0].result;
+  if(process.argv.includes('--images')){
+    const png=read('tmp/shiur-import-preview/challah-part2/import/payload.json').assets.find(a=>a.contentType==='image/png');
+    const bytes=png.base64?Buffer.from(png.base64,'base64'):fs.readFileSync('tmp/shiur-import-preview/challah-part2/import/'+png.file);
+    const asset={storagePath:png.storagePath,contentType:'image/png',base64:bytes.toString('base64'),width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)};
+    const before=await req('get');
+    await assert.rejects(imageRequest('prepare',{...asset,width:asset.width+1}),/Invalid PNG/);
+    await assert.rejects(imageRequest('prepare',{...asset,contentType:'image/svg\u002bxml'}),/Invalid picture upload/);
+    const jp=read('tmp/shiur-import-preview/challah-part2/import/payload.json').assets.find(a=>a.contentType==='image/jpeg');
+    const jb=jp.base64?Buffer.from(jp.base64,'base64'):fs.readFileSync('tmp/shiur-import-preview/challah-part2/import/'+jp.file);
+    await assert.rejects(imageRequest('prepare',{...asset,storagePath:jp.storagePath,contentType:'image/jpeg',base64:jb.toString('base64'),width:1,height:1}),/Invalid JPEG dimensions/);
+    const jpegBlock=chunks.flatMap(c=>[...c.content_document.blocks,...c.content_document.footnotes.flatMap(n=>n.blocks)]).find(b=>b.storagePath===jp.storagePath);
+    await imageRequest('prepare',{...asset,storagePath:jp.storagePath,contentType:'image/jpeg',base64:jb.toString('base64'),width:jpegBlock.width,height:jpegBlock.height});
+    await imageRequest('prepare',asset);await imageRequest('prepare',asset);
+    await assert.rejects(imageRequest('finish',{storagePath:asset.storagePath}),/not completed/);
+    assert.deepEqual((await req('get')).state,before.state,'Preparing never changes shared material');
+    const picture={kind:'image',paragraph:0,imageId:'added-test-picture',storagePath:asset.storagePath,width:asset.width,height:asset.height,displayWidth:200,alignment:'right',alt:'New diagram'};
+    const added=structuredClone(before.state);added.document.blocks.splice(1,0,picture);
+    await assert.rejects(save(before,added),/missing or not approved/);
+    await db.exec('reset role');
+    await db.query('insert into storage.objects values($1,$2,$3)', ['official-learning-materials',asset.storagePath,{size:bytes.length,mimetype:'wrong/type'}]);
+    await db.exec('set role authenticated');await assert.rejects(imageRequest('finish',{storagePath:asset.storagePath}),/not completed/);
+    await db.exec('reset role');await db.query('update storage.objects set metadata=$1 where name=$2',[{size:bytes.length,mimetype:asset.contentType},asset.storagePath]);
+    await db.exec('set role authenticated');await imageRequest('finish',{storagePath:asset.storagePath});await imageRequest('finish',{storagePath:asset.storagePath});
+    const addedSaved=await save(before,added,{reason:'Add diagram'});assert.deepEqual(addedSaved.state,added);
+    const replaced=structuredClone(addedSaved.state),oldIndex=replaced.document.blocks.findIndex(b=>b.kind==='image'&&b.storagePath!==asset.storagePath);
+    const oldPicture=replaced.document.blocks[oldIndex];
+    replaced.document.blocks[oldIndex]={...oldPicture,...picture,paragraph:oldPicture.paragraph,imageId:'replacement-test',alt:'Replacement diagram',displayWidth:180,alignment:'left'};
+    delete replaced.document.blocks[oldIndex].uri;
+    const replacedSaved=await save(addedSaved,replaced,{reason:'Replace diagram'});
+    assert.equal(replacedSaved.state.document.blocks.filter(b=>b.kind==='image'&&b.storagePath===asset.storagePath).length,2);
+    for(const mutate of [p=>p.storagePath='https://evil.example/image.png',p=>p.uri='https://evil.example/image.png',p=>p.displayWidth=900,p=>p.width=99999,p=>p.alignment='javascript:alert(1)']){
+      const bad=structuredClone(replaced);const img=bad.document.blocks.find(b=>b.imageId==='added-test-picture');mutate(img);await assert.rejects(save(replacedSaved,bad));
+    }
+    const restoredImages=await save(replacedSaved,before.state,{reason:'Restore previous pictures'});assert.deepEqual(restoredImages.state,before.state);
+    const heBefore=await req('get',ids[1],'he'),heAdded=structuredClone(heBefore.state);
+    heAdded.document.blocks.unshift(picture);
+    const question=heAdded.document.blocks.find(b=>b.kind==='question'),firstText=question.spans.find(s=>s.footnote===undefined&&s.text.trim());firstText.text+=' תמונה';
+    if('text' in question)question.text=question.spans.map(s=>s.text).join('');
+    const heWithImage=await save(heBefore,heAdded,{reason:'Hebrew question illustration'});
+    await db.exec('reset role');
+    const translated=(await db.query('select question_document from public.content_chunk_translations where chunk_id=$1',[ids[1]])).rows[0].question_document;
+    assert(translated.blocks.some(b=>b.kind==='question'&&b.spans.some(s=>s.text.includes('תמונה'))),'Question sync survives image insertion before the question');
+    assert(!translated.blocks.some(b=>b.imageId===picture.imageId),'New answer illustrations are not automatically exposed in question-only documents');
+    assert.equal((await db.query('select count(*)::int n from private.official_editor_assets where ready_at is not null')).rows[0].n,1,'Shared immutable asset approved once');
+    const oldDoc={version:1,blocks:[oldPicture,{kind:'question',paragraph:1,marker:'1)',spans:[{text:'Question'}]},{kind:'answer',paragraph:2,spans:[{text:'Answer'}]}],footnotes:[]};
+    const qDoc={version:1,blocks:[{...oldPicture,paragraph:9},{...oldDoc.blocks[1],spans:[{text:'Question ______'}]}],footnotes:[]};
+    const newDoc=structuredClone(oldDoc);newDoc.blocks[0]={...replaced.document.blocks[oldIndex],imageId:'body-0:'+oldPicture.storagePath};newDoc.blocks[1].spans[0].text='Corrected question';newDoc.blocks.unshift(picture);
+    const sync=(await db.query('select private.official_correction_question($1::jsonb,$2::jsonb,$3::jsonb) doc',[JSON.stringify(qDoc),JSON.stringify(oldDoc),JSON.stringify(newDoc)])).rows[0].doc;
+    assert.equal(sync.blocks[0].storagePath,asset.storagePath);assert.equal(sync.blocks[0].paragraph,9);
+    assert(sync.blocks[1].spans.map(s=>s.text).join('').includes('Corrected question ______'));
+    await db.exec('set role authenticated');await save(heWithImage,heBefore.state,{reason:'Restore Hebrew version'});
+    await db.exec('reset role');assert.equal((await db.query('select count(*)::int n from storage.objects where name=$1',[asset.storagePath])).rows[0].n,1,'Version restores do not delete earlier assets');await db.exec('set role authenticated');
+  }
   for (const user of [PARTICIPANT,RABBI,'']) {
     await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);
     for (const action of ['list','get','save','history','revision']) await assert.rejects(req(action),/Only a Global Admin/);
+    if(process.argv.includes('--images')){
+      for(const action of ['prepare','finish'])await assert.rejects(imageRequest(action,{}),/Only a Global Admin/);
+      await assert.rejects(db.query('select * from private.official_editor_assets'),/permission denied/);
+    }
     await assert.rejects(db.query('select * from private.official_material_revisions'),/permission denied/);
     await assert.rejects(db.query("update public.content_chunks set chunk_title='bypass' where id=$1",[ids[0]]),/permission denied/);
   }

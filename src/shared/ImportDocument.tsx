@@ -37,6 +37,7 @@ export interface ImportBlock {
   width?: number;
   height?: number;
   displayWidth?: number;
+  imageId?: string;
 }
 
 export interface ImportChunk {
@@ -107,7 +108,7 @@ export function ImportDocument({ blocks, footnotes = emptyFootnotes, compactSour
 function DocumentBlock({ block, small = false }: { block: ImportBlock; small?: boolean }) {
   if (block.kind === "image" && safeImageUri(block.uri)) {
     return (
-      <View style={s.imageWrap}>
+      <View style={[s.imageWrap, { alignItems: block.alignment === "left" ? "flex-start" : block.alignment === "right" ? "flex-end" : "center" }]}>
         <Image accessibilityLabel={block.alt} source={{ uri: block.uri }} resizeMode="contain"
           style={{ width: "100%", maxWidth: block.displayWidth ?? block.width ?? 600,
             aspectRatio: (block.width ?? 1) / (block.height ?? 1) }} />

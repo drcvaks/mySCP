@@ -3,7 +3,6 @@ import { useRouter } from "expo-router";
 import { Alert, Platform, ScrollView, Switch, Text, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
-import { toByteArray } from "base64-js";
 import { supabase } from "../lib/supabase";
 import type { Json } from "../lib/database.types";
 import { useAuthState } from "../state/AuthState";
@@ -14,6 +13,8 @@ import { ContentImportReviewWorkspace } from "./ContentImportReviewWorkspace";
 import { WordImportLauncher } from "./WordImportLauncher";
 import { CONTENT_PACKAGE_LIMIT, CONTENT_PACKAGE_TEMPLATE, ContentImportDraft, ContentImportListItem,
   ContentImportPlan, ContentPackage, parseContentPackage } from "./contentPackage";
+import { uploadContentImportImages } from "./officialAssetUploads";
+export { contentImportImageBytes, uploadContentImportImages } from "./officialAssetUploads";
 
 type Request = (args: {action: string; targetId?: string; package?: ContentPackage; expectedHash?: string}) => Promise<unknown>;
 async function request(args: Parameters<Request>[0]) {
@@ -23,35 +24,6 @@ async function request(args: Parameters<Request>[0]) {
   if (result.error) throw new Error(result.error.code === "PGRST202"
     ? "Content import is not installed in Supabase yet. Apply the content-library-import migration." : result.error.message);
   return result.data;
-}
-
-export async function contentImportImageBytes(blob: Blob):Promise<Uint8Array> {
-  if(typeof blob.arrayBuffer==="function")return new Uint8Array(await blob.arrayBuffer());
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onerror=()=>reject(new Error("Could not verify an existing image."));
-    reader.onload=()=>{
-      if(typeof reader.result!=="string" || !reader.result.includes(","))return reject(new Error("Invalid image data."));
-      resolve(toByteArray(reader.result.slice(reader.result.indexOf(",")+1)));
-    };
-    reader.readAsDataURL(blob);
-  });
-}
-
-export async function uploadContentImportImages(pkg: ContentPackage) {
-  const bucket = supabase.storage.from("official-learning-materials");
-  for (const asset of pkg.assets) {
-    const bytes = new Uint8Array(toByteArray(asset.base64));
-    const existing = await bucket.download(asset.storagePath);
-    if (!existing.error && existing.data) {
-      const found = await contentImportImageBytes(existing.data);
-      if (found.length !== bytes.length || !found.every((value,index) => value === bytes[index]))
-        throw new Error("An existing image has a different checksum. Nothing was overwritten.");
-    } else {
-      const result = await bucket.upload(asset.storagePath,bytes.buffer,{contentType:asset.contentType,upsert:false,cacheControl:"3600"});
-      if (result.error) throw new Error("Image upload did not complete. Retry safely: " + result.error.message);
-    }
-  }
 }
 
 export function ContentLibraryImport() {

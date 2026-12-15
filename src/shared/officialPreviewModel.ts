@@ -54,13 +54,14 @@ export function officialPreviewModel(source: RichContentDocument, onProtectedEdi
         }
       },
       image: {
-        group: "block", atom: true, selectable: false, attrs: { key: {}, uri: { default: "" } },
+        group: "block", atom: true, selectable: true, attrs: { key: {}, uri: { default: "" }, picture: { default: null } },
         parseDOM: [{ tag: "div[data-editor-image]", getAttrs: dom => ({ key: (dom as HTMLElement).dataset.editorImage, uri: (dom as HTMLElement).querySelector("img")?.getAttribute("src") || "" }) }],
         toDOM(node): DOMOutputSpec {
-          const block = byKey.get(node.attrs.key)!.block;
-          return ["div", { contenteditable: "false", "data-editor-image": node.attrs.key, style: "text-align:center;margin:12px 0" },
+          const block: ImportBlock = node.attrs.picture ?? byKey.get(node.attrs.key)!.block;
+          const alignment = block.alignment === "left" || block.alignment === "right" ? block.alignment : "center", margin = alignment === "left" ? "0 auto 0 0" : alignment === "right" ? "0 0 0 auto" : "auto";
+          return ["div", { contenteditable: "false", "data-editor-image": node.attrs.key, style: `text-align:${alignment};margin:12px 0;cursor:pointer` },
             ["img", { src: safeImageUri(node.attrs.uri) ? node.attrs.uri : undefined, alt: block.alt || "Official image",
-              draggable: "false", style: `display:block;margin:auto;width:100%;max-width:${block.displayWidth ?? 816}px;height:auto;${node.attrs.uri ? "" : "min-height:80px;"}` }]];
+              draggable: "false", style: `display:block;margin:${margin};width:100%;max-width:${block.displayWidth ?? 816}px;height:auto;${node.attrs.uri ? "" : "min-height:80px;"}` }]];
         }
       },
       footnote_heading: {
@@ -113,7 +114,7 @@ export function officialPreviewModel(source: RichContentDocument, onProtectedEdi
     const result: string[] = [];
     document.descendants(node => {
       if (node.type.name === "reference") result.push(`reference:${node.attrs.key}:${node.attrs.index}`);
-      else if (node.isBlock) result.push(`${node.type.name}:${node.attrs.key ?? ""}`);
+      else if (node.isBlock && !(node.type.name === "image" && !byKey.has(node.attrs.key))) result.push(`${node.type.name}:${node.attrs.key ?? ""}`);
     });
     return JSON.stringify(result);
   }
@@ -121,7 +122,17 @@ export function officialPreviewModel(source: RichContentDocument, onProtectedEdi
   function decode(document: EditorNode): RichContentDocument {
     if (structure(document) !== protectedStructure) throw new Error("Protected document structure");
     const next = structuredClone(source), nextLocations = new Map(correctionBlocks(next).map(location => [location.key, location]));
+    const body: ImportBlock[] = [], notes = next.footnotes.map(() => [] as ImportBlock[]), imageKeys = new Set<string>();
+    let inFootnotes = false;
     document.forEach(node => {
+      if (node.type.name === "footnote_heading") { inFootnotes = true; return; }
+      if (node.type.name === "image") {
+        const original = byKey.get(node.attrs.key), picture: ImportBlock = node.attrs.picture ?? original?.block;
+        if (!picture || picture.kind !== "image" || imageKeys.has(node.attrs.key) || (!original && (inFootnotes || !/^added-/.test(node.attrs.key)))) throw new Error("Invalid picture insertion");
+        imageKeys.add(node.attrs.key);
+        const target = original?.noteIndex === undefined ? body : notes[original.noteIndex];
+        target.push(structuredClone(picture)); return;
+      }
       if (node.type.name !== "paragraph") return;
       const location = byKey.get(node.attrs.key)!, block = location.block;
       const baseSpans = block.spans ?? [];
@@ -169,7 +180,10 @@ export function officialPreviewModel(source: RichContentDocument, onProtectedEdi
       const target = nextLocations.get(location.key)!;
       const blocks = target.noteIndex === undefined ? next.blocks : next.footnotes[target.noteIndex].blocks;
       blocks[target.blockIndex] = result;
+      (target.noteIndex === undefined ? body : notes[target.noteIndex]).push(result);
     });
+    next.blocks = body;
+    next.footnotes.forEach((note, index) => { note.blocks = notes[index]; });
     return next;
   }
   const protection = new Plugin({ filterTransaction(transaction) {
@@ -205,7 +219,8 @@ export function officialPreviewModel(source: RichContentDocument, onProtectedEdi
     });
     return DecorationSet.create(state.doc, decorations);
   } } });
-  return { schema, doc, decode, protection, bidi };
+  function pictureFor(node: EditorNode): ImportBlock { return node.attrs.picture ?? byKey.get(node.attrs.key)!.block; }
+  return { schema, doc, decode, protection, bidi, pictureFor };
 }
 
 export function previewMarkActive(marks: readonly Mark[], name: string) { return marks.some(mark => mark.type.name === name); }

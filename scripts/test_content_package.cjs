@@ -29,10 +29,11 @@ for(const mutate of [
 }
 const scope=fs.readFileSync("src/shared/ContentLibraryImport.tsx","utf8");
 assert(scope.includes('profile?.role !== "global_admin"'));
-assert(scope.includes("upsert:false"));
+const uploadScope=fs.readFileSync("src/shared/officialAssetUploads.ts","utf8");
+assert(/upsert:\s*false/.test(uploadScope));
 console.log("PASS: 44-chunk package and template parse; local-only image preview, immutable input, scoped metadata and malformed package checks.");
 async function testUploads(){
-  const snippet=scope.slice(scope.indexOf("export async function contentImportImageBytes("),scope.indexOf("export function ContentLibraryImport("));
+  const snippet=uploadScope.slice(uploadScope.indexOf("export async function contentImportImageBytes("));
   const code=ts.transpileModule(snippet,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
   const stored=new Map();let interrupted=false,uploads=0;
   const bucket={

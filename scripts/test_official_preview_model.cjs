@@ -4,6 +4,7 @@ require.extensions['.ts']=(module,file)=>module._compile(ts.transpileModule(fs.r
 const {officialPreviewModel}=require('../src/shared/officialPreviewModel.ts');
 require.extensions['.ts']=originalLoader;
 const {EditorState,TextSelection}=require('prosemirror-state'),{toggleMark}=require('prosemirror-commands');
+const {history,undo,redo}=require('prosemirror-history');
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const docs=[];
 for(const file of ['challah-part1/import/payload.json','challah-part2/import/payload.json','challah-part3/import/mySCP_Challah_Part3_Reviewed.myscp.json','challah-hebrew-part1/import/payload.json']){
@@ -31,6 +32,22 @@ let imagePos;state.doc.descendants((node,pos)=>{if(node.type.name==='image')imag
 apply(state.tr.setNodeMarkup(0,undefined,{...state.doc.child(0).attrs,rtl:true,alignment:'right'}));
 edited=model.decode(state.doc);assert.equal(edited.blocks[0].rtl,true);assert.equal(edited.blocks[0].alignment,'right');assert.equal(edited.blocks[0].indent,18);
 assert.deepEqual(edited.blocks[0].tabStops,source.blocks[0].tabStops);
+{
+ const model=officialPreviewModel(source);let state=EditorState.create({doc:model.doc,plugins:[model.protection,history()]});
+ const apply=tr=>{state=state.applyTransaction(tr).state;};
+ const picture={kind:'image',paragraph:1,imageId:'new-picture',storagePath:'sha256/added.png',width:100,height:80,displayWidth:90,alignment:'right',alt:'Added picture'};
+ apply(state.tr.insert(0,model.schema.nodes.image.create({key:'added-test',picture,uri:'data:image/png;base64,aGVsbG8='})));
+ assert.equal(model.decode(state.doc).blocks.length,source.blocks.length+1);
+ assert.deepEqual(model.decode(state.doc).blocks[0],picture);
+ assert(!model.decode(state.doc).blocks[0].uri,'Temporary preview URI is not persisted');
+ undo(state,apply);assert.deepEqual(model.decode(state.doc),source);
+ redo(state,apply);assert.equal(model.decode(state.doc).blocks[0].imageId,'new-picture');
+ let pos;state.doc.descendants((node,offset)=>{if(node.attrs.key==='body-1')pos=offset;});
+ const original=state.doc.nodeAt(pos),replacement={...source.blocks[1],storagePath:'sha256/replaced.png',imageId:'original-picture',displayWidth:120,alignment:'left'};
+ apply(state.tr.setNodeMarkup(pos,undefined,{...original.attrs,picture:replacement}));
+ assert.deepEqual(model.decode(state.doc).blocks.at(-1),replacement);
+ assert.deepEqual(model.decode(state.doc).footnotes,source.footnotes);
+}
 for(const blocks of [
  [{kind:'paragraph',paragraph:1,spans:[]}],
  [{kind:'paragraph',paragraph:1,spans:[{text:'Text'},{text:'1',footnote:1}]}]
