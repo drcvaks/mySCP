@@ -10,6 +10,7 @@ async function main() {
   languageSQL = languageSQL.replace("alter table public.content_chunks add column language text not null default 'en' check (language='en');", '');
   await db.exec(languageSQL);
   await db.exec(fs.readFileSync('supabase/migrations/202612130001_official_material_editor.sql', 'utf8'));
+  await db.exec(fs.readFileSync('supabase/migrations/202612140001_official_preview_editing.sql', 'utf8'));
   for(const file of ['challah-part1/import/payload.json','challah-part2/import/payload.json','challah-part3/import/mySCP_Challah_Part3_Reviewed.myscp.json','challah-hebrew-part1/import/payload.json']){
     const pkg=read('tmp/shiur-import-preview/'+file);
     for(const chunk of (Array.isArray(pkg)?pkg:pkg.chunks).filter(c=>['notes','qa'].includes(c.source_type))){
@@ -30,6 +31,8 @@ async function main() {
     const question = doc.blocks.find(b=>b.kind==='question' && b.spans?.some(s=>!s.footnote && s.text.trim()));
     if (!question) continue;
     question.spans.find(s=>!s.footnote && s.text.trim()).text += ' תיקון';
+    const qi=question.spans.findIndex(s=>!s.footnote&&s.text.length>1),qs=question.spans[qi];
+    question.spans.splice(qi,1,{...qs,text:qs.text.slice(0,1),underline:true},{...qs,text:qs.text.slice(1)});
     if ('text' in question) question.text=question.spans.map(s=>s.text).join('');
     const synced=(await db.query('select private.official_correction_question($1::jsonb,$2::jsonb,$3::jsonb) doc',
       [JSON.stringify(translation.question_document),JSON.stringify(translation.content_document),JSON.stringify(doc)])).rows[0].doc;
@@ -83,6 +86,10 @@ async function main() {
   assert.deepEqual(previous, original.state);
   const restored = await save(saved, previous, { reason: 'Restore original' }); assert.deepEqual(restored.state, original.state);
   await save(restored, restored.state); assert.equal((await req('history')).length,2,'No-op must not add a revision');
+  const splitState=structuredClone(restored.state),splitBlock=splitState.document.blocks[index],originalSpan=splitBlock.spans[spanIndex];
+  splitBlock.spans.splice(spanIndex,1,{...originalSpan,text:originalSpan.text.slice(0,2),underline:true},{...originalSpan,text:originalSpan.text.slice(2)});
+  const partial=await save(restored,splitState);assert.deepEqual(partial.state,splitState,'Selected-word formatting may split a run');
+  await save(partial,original.state,{reason:'Restore pre-format version'});
   await assert.rejects(req('get', ids[0], 'he'), /no Hebrew/);
   const englishQA = await req('get', ids[1]); const hebrew = await req('get', ids[1], 'he');
   const editedHebrew = structuredClone(hebrew.state);

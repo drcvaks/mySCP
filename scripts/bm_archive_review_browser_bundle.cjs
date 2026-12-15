@@ -23,7 +23,7 @@ function bundle(options={}){
  const modules=new Map();
  function resolve(name,from){if(name==='react-native')return require.resolve('react-native-web');if(overrides.has(name))return name;
   const candidate=name.startsWith('.')?path.resolve(path.dirname(from),name):null;
-  if(candidate){for(const ext of ['','.ts','.tsx','.js'])if(overrides.has(candidate+ext)||fs.existsSync(candidate+ext)&&fs.statSync(candidate+ext).isFile())return candidate+ext;return require.resolve(candidate);}
+  if(candidate){for(const ext of ['', '.web.ts','.web.tsx','.ts','.tsx','.js'])if(overrides.has(candidate+ext)||fs.existsSync(candidate+ext)&&fs.statSync(candidate+ext).isFile())return candidate+ext;return require.resolve(candidate);}
   return require.resolve(name,{paths:[path.dirname(from)]});}
  function collect(file){if(modules.has(file))return;let source=overrides.get(file)??fs.readFileSync(file,'utf8');
   if(file.endsWith('.json'))source='module.exports='+source;

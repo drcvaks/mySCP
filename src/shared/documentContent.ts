@@ -1,12 +1,16 @@
 import type { ImportBlock, ImportSpan } from "./ImportDocument";
+export function hebrewPhraseRanges(text: string) {
+  return [...text.matchAll(/[\u0590-\u05FF][\u0590-\u05FF"':.\-]*(?:[ \t]+[\u0590-\u05FF][\u0590-\u05FF"':.\-]*)*/g)]
+    .map(match => ({ start: match.index!, end: match.index! + match[0].length }));
+}
 export function isolateImportSpans(parts: ImportSpan[]) {
   // Direction boundaries follow whole phrases, not Word's bold/italic run boundaries.
   const text = parts.map((part) => part.text).join("");
   const starts = new Set<number>();
   const ends = new Set<number>();
-  for (const match of text.matchAll(/[\u0590-\u05FF][\u0590-\u05FF"':.\-]*(?:[ \t]+[\u0590-\u05FF][\u0590-\u05FF"':.\-]*)*/g)) {
-    starts.add(match.index!);
-    ends.add(match.index! + match[0].length);
+  for (const range of hebrewPhraseRanges(text)) {
+    starts.add(range.start);
+    ends.add(range.end);
   }
   let offset = 0;
   return parts.map((part) => {

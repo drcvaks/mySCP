@@ -1,6 +1,6 @@
 // Actual editor + RN Web + actual rich-document renderer, with offline RPC/asset fixtures.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require('../tmp/webkit-tests/node_modules/playwright');
+const {chromium,webkit}=require('../tmp/webkit-tests/node_modules/playwright');
 const {bundle}=require('./bm_archive_review_browser_bundle.cjs');
 const root=path.resolve(__dirname,'..'),read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const pkg=read('tmp/shiur-import-preview/challah-part2/import/payload.json');
@@ -19,10 +19,29 @@ const script=bundle({
   [path.join(root,'src/shared/documentAssets.ts'),`exports.resolveDocumentAssets=async docs=>docs.map(doc=>({...doc,blocks:doc.blocks.map(b=>b.kind==='image'?{...b,uri:window.__assetMap[b.storagePath]}:b)}));`]
  ]
 });
+async function selectText(page,key,needle){
+ await page.locator(`[data-editor-block="${key}"] [data-editor-text]`).evaluate((root,needle)=>{
+  root.closest('[contenteditable=true]').focus();
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];let node;
+  while(node=walker.nextNode())nodes.push(node);
+  const text=nodes.map(n=>n.textContent).join(''),start=text.indexOf(needle);
+  if(start<0)throw new Error('Selection text missing: '+needle);
+  let offset=0,from,to;
+  for(const n of nodes){const end=offset+n.textContent.length;
+   if(!from && start<end)from=[n,start-offset];
+   if(!to && start+needle.length<=end)to=[n,start+needle.length-offset];offset=end;
+  }
+  const range=document.createRange();range.setStart(...from);range.setEnd(...to);
+  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);document.dispatchEvent(new Event('selectionchange'));
+ },needle);
+ await page.waitForTimeout(80);
+}
 async function main(){
- const browser=await chromium.launch({channel:'msedge',headless:true});
+ const safari=process.argv.includes('--webkit');
+ const browser=await (safari?webkit.launch({headless:true}):chromium.launch({channel:'msedge',headless:true}));
  try{for(const width of [1440,390]){
-  const page=await browser.newPage({viewport:{width,height:1000}}),errors=[],writes=[],history=[];
+  const page=await browser.newPage({viewport:{width,height:1000},isMobile:width<600,hasTouch:width<600}),errors=[],writes=[],history=[];
+  const tool=async name=>width<600?page.getByRole('button',{name,exact:true}).tap():page.getByRole('button',{name,exact:true}).click();
   const current={
    'note-id/en':{id:entry.id,code:entry.code,language:'en',token:'v0',state:{title:note.chunk_title,summary:note.chunk_summary||'',document:structuredClone(note.content_document)}},
    'qa-id/en':{id:qentry.id,code:qentry.code,language:'en',token:'q0',state:{title:'Official question',summary:'English summary',document:{version:1,blocks:[{kind:'question',paragraph:1,spans:[{text:'English question'}]}],footnotes:[]}}},
@@ -42,37 +61,64 @@ async function main(){
    else throw new Error('Unexpected action '+action);
    return {data:structuredClone(data),error:null};
   });
-  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  page.on('pageerror',e=>{errors.push(e.message);console.error('Editor page:',e.message);});page.on('dialog',d=>d.accept());
   await page.route('**/*',r=>r.abort());
-  await page.setContent('<html><head></head><body style="margin:0;padding:14px;background:#f4f6fb"><main id="app" style="max-width:1250px;margin:auto"></main></body></html>');
+  await page.setContent('<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:14px;background:#f4f6fb"><main id="app" style="max-width:1250px;margin:auto"></main></body></html>');
   await page.evaluate(map=>window.__assetMap=map,assetMap);await page.addScriptTag({content:script});
   await page.getByRole('button',{name:entry.code.split('-')[1]+' - '+entry.title,exact:true}).click();
   const save=page.getByRole('button',{name:'Save Corrections',exact:true});assert(await save.isDisabled());
   const initial=structuredClone(current['note-id/en'].state);
   const index=note.content_document.blocks.findIndex(b=>b.spans?.some(s=>s.footnote===undefined&&s.text.trim()));
-  await page.getByRole('button',{name:'Paragraph '+(index+1),exact:true}).click();
   const spanIndex=note.content_document.blocks[index].spans.findIndex(s=>s.footnote===undefined&&s.text.trim());
-  const text=page.getByRole('textbox',{name:`Paragraph ${index+1}, text ${spanIndex+1}`,exact:true});
-  await text.fill('Corrected wording with Hebrew חלה');
-  await page.getByRole('button',{name:'Underline text '+(spanIndex+1),exact:true}).click();
+  await selectText(page,'body-'+index,note.content_document.blocks[index].spans[spanIndex].text.trim().slice(0,3));
+  await page.keyboard.insertText('Corrected');
+  await selectText(page,'body-'+index,'Corrected');
+  await page.getByRole('button',{name:'Underline',exact:true}).click({timeout:5000}).catch(async e=>{
+    fs.mkdirSync('tmp/official-material-editor-qa',{recursive:true});await page.screenshot({path:path.resolve('tmp/official-material-editor-qa/inline-debug.png'),fullPage:true});
+    console.error('Selection/debug',await page.evaluate(()=>({selection:window.getSelection().toString(),toolbar:document.querySelector('[aria-label="Underline"]').getBoundingClientRect().toJSON()})));throw e;
+  });
+  await tool('Bold');
+  await tool('Italic');
+  assert.equal(await page.evaluate(()=>window.getSelection().toString()),'Corrected','Toolbar preserves selection');
+  await page.keyboard.press('ArrowRight');await page.keyboard.insertText(' wording with Hebrew חלה');
+  assert(await page.getByRole('textbox',{name:'Official material text',exact:true}).evaluate(el=>el===document.activeElement),'Typing keeps editor/caret active');
+  const beforeUndo=await page.locator('.ProseMirror').innerHTML();
+  await tool('Undo');assert.notEqual(await page.locator('.ProseMirror').innerHTML(),beforeUndo);
+  await tool('Redo');assert.equal(await page.locator('.ProseMirror').innerHTML(),beforeUndo);
   await page.getByRole('textbox',{name:'Chunk title',exact:true}).fill('Corrected title');
-  if(width<1050)await page.getByRole('button',{name:'Preview',exact:true}).click();
-  await page.locator('.rich-document').waitFor();
-  assert((await page.locator('.rich-document').innerText()).includes('Corrected wording with Hebrew'));
-  assert(await page.locator('.rich-document u').count());
-  await page.locator('.rich-document img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));
-  assert(await page.locator('.rich-document img').count());
-  assert((await page.locator('.rich-document').innerText()).includes('Source Notes'));
+  await page.locator('.ProseMirror').waitFor();
+  assert((await page.locator('.ProseMirror').innerText()).includes('Corrected wording with Hebrew'));
+  assert(await page.locator('.ProseMirror u').count());assert(await page.locator('.ProseMirror strong').count());assert(await page.locator('.ProseMirror em').count());
+  await page.waitForFunction(()=>[...document.querySelectorAll('[data-editor-image] img')].every(image=>image.getAttribute('src')&&image.complete&&image.naturalWidth>0),null,{timeout:5000}).catch(async e=>{
+    console.error('Image debug',await page.locator('[data-editor-image] img').evaluateAll(images=>images.map(i=>({src:i.getAttribute('src')?.slice(0,90),complete:i.complete,width:i.naturalWidth}))));
+    console.error('Editor notice',await page.locator('.official-editor-notice').allTextContents());throw e;
+  });
+  await page.locator('[data-editor-image] img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));
+  assert(await page.locator('[data-editor-image] img').count());
+  assert((await page.locator('.ProseMirror').innerText()).includes('Source Notes'));
+  await selectText(page,'body-'+index,'Corrected');
+  await tool('Right to left');
+  assert.equal(await page.locator(`[data-editor-block="body-${index}"]`).getAttribute('data-rtl'),'true');
+  await tool('Left to right');
+  await tool('Align center');
+  assert.equal(await page.locator(`[data-editor-block="body-${index}"]`).getAttribute('data-alignment'),'center');
+  await tool('Align left');
+  const sourceNote=note.content_document.footnotes[0],sourceNeedle=sourceNote.blocks[0].spans.find(s=>s.footnote===undefined&&s.text.trim()).text.trim().slice(0,3);
+  await selectText(page,'note-0-0',sourceNeedle);await page.keyboard.insertText('Corrected source note');
+  assert((await page.locator('[data-editor-block="note-0-0"]').innerText()).includes('Corrected source note'));
   assert(await save.isDisabled());
   await page.getByRole('textbox',{name:'Reason for correction',exact:true}).fill('Fix spelling');assert(await save.isDisabled());
   await page.getByRole('checkbox',{name:'I understand existing published packets will also change',exact:true}).click();assert(await save.isEnabled());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Editor overflow at '+width);
   fs.mkdirSync('tmp/official-material-editor-qa',{recursive:true});
-  await page.screenshot({path:path.resolve('tmp/official-material-editor-qa/editor-'+width+'.png'),fullPage:true});
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.screenshot({path:path.resolve('tmp/official-material-editor-qa/inline-editor-'+(safari?'webkit-':'')+width+'.png'),fullPage:true});
   await save.click();await page.getByText('Corrections saved. Existing links and the other language are unchanged.',{exact:true}).waitFor();
   assert.equal(writes.length,1);assert.equal(current['note-id/en'].state.title,'Corrected title');
   assert.deepEqual(current['note-id/en'].state.document.blocks.filter(b=>b.kind==='image'),initial.document.blocks.filter(b=>b.kind==='image'));
-  assert.deepEqual(current['note-id/en'].state.document.footnotes,initial.document.footnotes);
+  assert.deepEqual(current['note-id/en'].state.document.footnotes.map(n=>n.id),initial.document.footnotes.map(n=>n.id));
+  assert(current['note-id/en'].state.document.footnotes[0].blocks[0].spans.some(s=>s.text.includes('Corrected source note')));
+  assert.equal((JSON.stringify(current['note-id/en'].state.document).match(/[\u2067\u2069]/g)||[]).length,(JSON.stringify(initial.document).match(/[\u2067\u2069]/g)||[]).length,'Display-only Hebrew isolation must not enter stored text');
   await page.getByRole('button',{name:'Revision History',exact:true}).click();
   await page.getByRole('button',{name:'Review Previous Version',exact:true}).click();
   assert.equal(await page.getByRole('textbox',{name:'Chunk title',exact:true}).inputValue(),initial.title);
@@ -84,14 +130,18 @@ async function main(){
   await page.getByRole('button',{name:qentry.code.split('-')[1]+' - '+qentry.title,exact:true}).click();
   assert.equal(await page.getByRole('textbox',{name:'Chunk title',exact:true}).inputValue(),he.chunk_title);
   assert.equal(await page.getByRole('textbox',{name:'Chunk title',exact:true}).evaluate(e=>getComputedStyle(e).textAlign),'right');
-  await page.getByRole('button',{name:'Paragraph 1',exact:true}).click();
-  assert(await page.getByRole('switch',{name:'Paragraph right to left',exact:true}).isChecked());
-  if(width<1050 && !(await page.locator('.rich-document').count()))await page.getByRole('button',{name:'Preview',exact:true}).click();
-  await page.locator('.rich-document[lang="he"][dir="rtl"]').waitFor();
+  await page.locator('.ProseMirror[lang="he"][dir="rtl"]').waitFor();
+  assert.equal(await page.locator('[data-editor-block="body-0"]').getAttribute('data-rtl'),'true');
+  const hebrewNeedle=he.content_document.blocks[0].spans.find(s=>s.text.trim()).text.trim().slice(0,3);
+  await selectText(page,'body-0',hebrewNeedle);await page.keyboard.insertText('תיקון');
+  await selectText(page,'body-0','תיקון');await tool('Bold');
+  assert((await page.locator('.ProseMirror').innerText()).includes('תיקון'));
+  assert.equal(await page.locator('.ProseMirror strong').first().textContent(),'תיקון');
+  await page.screenshot({path:path.resolve('tmp/official-material-editor-qa/hebrew-inline-editor-'+width+'.png'),fullPage:true});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Hebrew editor overflow');
   assert.equal(writes.length,1,'No save merely from selecting language or reviewing history');
   assert.deepEqual(errors,[]);await page.close();
-  console.log('PASS '+width+'px: real editor, formatted preview/images/footnotes, guarded save, revision review, language isolation, Hebrew RTL and no overflow.');
+  console.log('PASS '+width+'px: direct typing, selected-word B/I/U, selection/caret persistence, undo/redo, direction/alignment, images/footnotes, guarded save, history restore, Hebrew editing and no overflow.');
  }
  const page=await browser.newPage();let calls=0;
  await page.exposeFunction('__editorRpc',()=>{calls++;return {data:[],error:null};});

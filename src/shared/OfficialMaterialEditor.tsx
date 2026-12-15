@@ -10,6 +10,7 @@ import { Button, FormInput, MetaText, Pill, Row, SectionTitle, styles } from "./
 import { Inline } from "./ui";
 import { theme } from "./theme";
 import { ImportDocument } from "./ImportDocument";
+import { OfficialPreviewEditor } from "./OfficialPreviewEditor";
 import { materialTextStyle } from "./materialLanguages";
 import { chunkDisplayCode } from "./chunkLabels";
 import { correctBlock, correctionBlocks, correctSpan, OfficialCorrection, OfficialCorrectionState, OfficialMaterialEntry } from "./officialCorrections";
@@ -17,6 +18,7 @@ import { correctBlock, correctionBlocks, correctSpan, OfficialCorrection, Offici
 interface Revision { id: string; edited_at: string; reason: string }
 async function request<T>(action: string, targetId?: string, language = "en", payload: unknown = {}): Promise<T> {
   const { data, error } = await supabase.rpc("official_material_editor", { action, target_id: targetId ?? null, selected_language: language, payload: payload as Json });
+  if (error?.message === "Keep paragraph structure, numbering, indents, tabs and links unchanged") throw new Error("Direct-preview formatting needs the latest database update: apply 202612140001_official_preview_editing.sql, then try saving again. Your unsaved corrections are still here.");
   if (error) throw new Error(error.code === "PGRST202" ? "Apply the official-material-editor database migration before opening this editor." : error.message);
   return data as T;
 }
@@ -120,7 +122,8 @@ export function OfficialMaterialEditor() {
     </View>
     {draft && saved ? <>
       <View style={s.warning}><Ionicons name="warning-outline" size={20} color={theme.colors.accentText} /><Text style={[styles.body, { flex: 1 }]}>Corrections also update existing published packets in this language. Printed and downloaded copies stay unchanged.</Text></View>
-      <View style={{ flexDirection: wide ? "row" : "column", gap: 20, alignItems: "flex-start" }}>
+      {Platform.OS === "web" && draft.document ? <OfficialPreviewEditor value={draft} language={language} sessionKey={`${saved.id}/${saved.language}/${saved.token}`}
+        disabled={busy} onChange={edit} /> : <View style={{ flexDirection: wide ? "row" : "column", gap: 20, alignItems: "flex-start" }}>
         <View style={{ flex: wide ? 1 : undefined, width: wide ? undefined : "100%", minWidth: 0, gap: 12 }}>
           <SectionTitle>Correction</SectionTitle>
           <FormInput disabled={busy} value={draft.title} onChangeText={title => edit({ ...draft, title })} placeholder="Chunk title" textDirection={language === "he" ? "rtl" : "ltr"} />
@@ -163,7 +166,7 @@ export function OfficialMaterialEditor() {
           {!wide && <Button label={showPreview ? "Hide Preview" : "Preview"} icon="eye-outline" variant="secondary" onPress={() => setShowPreview(!showPreview)} />}
         </View>
         {(wide || showPreview) && <View style={{ flex: wide ? 1 : undefined, width: wide ? undefined : "100%", minWidth: 0 }}>{preview}</View>}
-      </View>
+      </View>}
       <View style={s.footer}>
         <FormInput disabled={busy} value={reason} onChangeText={setReason} placeholder="Reason for correction" />
         <Pressable accessibilityRole="checkbox" accessibilityLabel="I understand existing published packets will also change" accessibilityState={{ checked: acknowledged, disabled: busy }}
