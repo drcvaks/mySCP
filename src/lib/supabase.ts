@@ -16,6 +16,7 @@ export const supabase = createClient<Database>(supabaseUrl, supabasePublishableK
     storage: AsyncStorage,
     autoRefreshToken: true,
     persistSession: true,
+    flowType: "pkce",
     detectSessionInUrl: false
   }
 });

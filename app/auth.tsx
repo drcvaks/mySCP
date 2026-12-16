@@ -16,10 +16,12 @@ export default function AuthScreen() {
   const {
     cancelPasswordRecovery,
     loading: authLoading,
+    error: authError,
     passwordRecovery,
     resetPassword,
     session,
     signIn,
+    signInWithGoogle,
     signUp,
     updatePassword
   } = useAuthState();
@@ -71,6 +73,14 @@ export default function AuthScreen() {
     setSubmitting(false);
   }
 
+  async function googleSignIn() {
+    setSubmitting(true);
+    setMessage("");
+    const result = await signInWithGoogle(typeof bmThread === "string" ? bmThread : undefined);
+    if (result) setMessage(result);
+    setSubmitting(false);
+  }
+
   async function saveNewPassword() {
     if (newPassword.length < 6) {
       setMessage("Password must be at least 6 characters.");
@@ -114,7 +124,7 @@ export default function AuthScreen() {
                 </Text>
                 <Text style={authStyles.heroLead}>
                   {mode === "sign-in"
-                    ? "Sign in with your mySCP email and password."
+                    ? "Sign in with Google or your mySCP email and password."
                     : "Create an account to join a chaburah and access learning materials."}
                 </Text>
               </View>
@@ -212,9 +222,18 @@ export default function AuthScreen() {
                     <SectionTitle>{mode === "sign-in" ? "Sign In" : "Join mySCP"}</SectionTitle>
                     <Text style={styles.muted}>
                       {mode === "sign-in"
-                        ? "Sign in with your mySCP email and password."
+                        ? "Sign in with Google or your mySCP email and password."
                         : "Create an account to join a chaburah and access learning materials."}
                     </Text>
+
+                    <Button label="Continue with Google" icon="logo-google" variant="secondary"
+                      disabled={submitting || authLoading} onPress={googleSignIn} />
+                    <Text style={styles.muted}>Already registered? Use the same email to keep your Chaburah and history.</Text>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                      <View style={{ flex: 1, height: 1, backgroundColor: theme.colors.border }} />
+                      <Text style={styles.muted}>or use email</Text>
+                      <View style={{ flex: 1, height: 1, backgroundColor: theme.colors.border }} />
+                    </View>
 
                     {mode === "sign-up" ? (
                       <>
@@ -268,7 +287,7 @@ export default function AuthScreen() {
                       value={password}
                     />
                     <StatusBanner
-                      message={message}
+                      message={message || authError || ""}
                       tone={
                         message.startsWith("Check your email") || message.startsWith("Password reset email sent")
                           ? "info"

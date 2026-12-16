@@ -4,6 +4,7 @@ import { AppState, Platform } from "react-native";
 import * as Linking from "expo-linking";
 import { formatSupabaseError } from "../lib/errors";
 import { supabase } from "../lib/supabase";
+import { completeAuthLink, signInWithGoogle } from "../lib/googleSignIn";
 import { UserProfile } from "../shared/types";
 import { markRegisteredForInstall } from "../shared/pwaRegistration";
 
@@ -14,6 +15,7 @@ interface AuthStateValue {
   error: string | null;
   passwordRecovery: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;
+  signInWithGoogle: (bmThread?: string) => Promise<string | null>;
   signUp: (email: string, password: string, fullName: string, city: string) => Promise<string | null>;
   resetPassword: (email: string, redirectTo?: string) => Promise<string | null>;
   updatePassword: (password: string) => Promise<string | null>;
@@ -118,19 +120,16 @@ export function AuthStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function handleAuthUrl(url: string | null) {
       if (!url) return;
-      const params = getUrlParams(url);
-      const isRecovery = params.type === "recovery" || url.includes("type=recovery");
       try {
-        if (params.code) {
-          await supabase.auth.exchangeCodeForSession(params.code);
-        } else if (params.access_token && params.refresh_token) {
-          await supabase.auth.setSession({
-            access_token: params.access_token,
-            refresh_token: params.refresh_token
-          });
-        }
-        if (isRecovery) {
+        const result = await completeAuthLink(url);
+        if (result.recovery) {
           setPasswordRecovery(true);
+        }
+        if (result.handled && Platform.OS === "web") {
+          const clean = new URL(window.location.href);
+          ["code", "type", "access_token", "refresh_token"].forEach(key => clean.searchParams.delete(key));
+          clean.hash = "";
+          window.history.replaceState(window.history.state, "", clean.pathname + clean.search);
         }
       } catch (authUrlError) {
         setError(formatSupabaseError(authUrlError, "Unable to open auth link."));
@@ -165,6 +164,16 @@ export function AuthStateProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       passwordRecovery,
+      signInWithGoogle: async (bmThread) => {
+        setError(null);
+        setPasswordRecovery(false);
+        try {
+          await signInWithGoogle(bmThread);
+          return null;
+        } catch (googleError) {
+          return formatSupabaseError(googleError, "Unable to sign in with Google. Please try email and password.");
+        }
+      },
       signIn: async (email, password) => {
         setError(null);
         setPasswordRecovery(false);
@@ -182,7 +191,7 @@ export function AuthStateProvider({ children }: { children: ReactNode }) {
           const { data, error: signUpError } = await supabase.auth.signUp({
             email,
             password,
-            options: { data: { full_name: fullName, city } }
+            options: { data: { full_name: fullName, city }, emailRedirectTo: Linking.createURL("/auth") }
           });
           if (signUpError) return formatSupabaseError(signUpError);
           if (data.user?.id && data.user.identities?.length !== 0) markRegisteredForInstall(data.user.id);
@@ -229,21 +238,6 @@ export function AuthStateProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthStateContext.Provider value={value}>{children}</AuthStateContext.Provider>;
-}
-
-function getUrlParams(url: string) {
-  const params: Record<string, string> = {};
-  const [, query = ""] = url.split("?");
-  const [queryWithoutHash = "", hash = ""] = query.split("#");
-  const directHash = url.includes("#") ? url.split("#").slice(1).join("#") : "";
-  [queryWithoutHash, hash, directHash].forEach((part) => {
-    part.split("&").forEach((pair) => {
-      const [rawKey, rawValue] = pair.split("=");
-      if (!rawKey || rawValue === undefined) return;
-      params[decodeURIComponent(rawKey)] = decodeURIComponent(rawValue);
-    });
-  });
-  return params;
 }
 
 export function useAuthState() {

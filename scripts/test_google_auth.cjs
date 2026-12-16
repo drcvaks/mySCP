@@ -1,0 +1,45 @@
+const fs = require('node:fs'), path = require('node:path'), ts = require('typescript'), assert = require('node:assert/strict');
+function load(file, deps={}) {
+ const module={exports:{}};
+ const code=ts.transpileModule(fs.readFileSync(path.resolve(file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ new Function('module','exports','require',code)(module,module.exports,n=>{if(n in deps)return deps[n];throw Error('Unexpected dependency '+n);});return module.exports;
+}
+const links=load('src/lib/authLinks.ts');
+const thread='70a993a2-7668-4775-aa46-7ac82117d35b';
+(async()=>{
+ assert.equal(links.authReturnUrl('https://scplearning.com/auth','https://evil.test'),'https://scplearning.com/auth');
+ assert.equal(new URL(links.authReturnUrl('myscp://auth',thread)).searchParams.get('bmThread'),thread);
+ let exchanges=0,sets=0;
+ const auth={exchangeCodeForSession:async code=>{exchanges++;await new Promise(r=>setTimeout(r,5));return code==='bad'?{error:new Error('Expired code')}:{error:null,data:{session:{user:{id:'original-user-id'}},redirectType:code==='reset'?'recovery':null}};},setSession:async tokens=>{sets++;assert.equal(tokens.access_token,'a=b');return {error:null,data:{}};}};
+ const complete=links.createAuthLinkHandler(auth,'https://scplearning.com');
+ const callback='https://scplearning.com/auth?code=google&bmThread='+thread;
+ assert.deepEqual(await Promise.all([complete(callback),complete(callback)]),[{recovery:false,handled:true},{recovery:false,handled:true}]);assert.equal(exchanges,1);
+ await complete('https://scplearning.com/auth?bmThread='+thread+'&code=google');assert.equal(exchanges,1,'One code exchange even when native browser normalizes query order');
+ assert.equal((await complete('https://scplearning.com/auth?code=reset')).recovery,true);
+ assert.equal((await complete('https://scplearning.com/auth#access_token=a%3Db&refresh_token=refresh&type=recovery')).recovery,true);assert.equal(sets,1);
+ assert.equal((await complete('https://scplearning.com/#access_token=a%3Db&refresh_token=refresh&type=signup')).handled,true,'Older confirmation links used Site URL root');
+ await assert.rejects(complete('https://scplearning.com/auth?code=bad'),/Expired code/);
+ await assert.rejects(complete('https://scplearning.com/auth#error=access_denied&error_description=private'),/not completed/);
+ for(const url of ['https://evil.test/auth?code=x','https://scplearning.com/dashboard?code=x','not-a-url',null])assert.equal((await complete(url)).handled,false);
+ const native=links.createAuthLinkHandler(auth);
+ assert.equal((await native('myscp://auth?code=native')).handled,true);
+ assert.equal((await native('exp://192.168.1.2:8081/--/auth?code=old-reset')).handled,true);
+ assert.equal((await native('myscp://other?code=foreign')).handled,false);
+ let request,browserResult={type:'cancel'},opened=0,assigned;
+ const fakeSupabase={auth:{signInWithOAuth:async args=>{request=args;return {data:{url:'https://test.supabase.co/auth/v1/authorize'},error:null};}}};
+ global.window={location:{origin:'https://scplearning.com',assign:url=>{assigned=url;}}};
+ const moduleFor=(OS,appOwnership='standalone')=>load('src/lib/googleSignIn.ts',{'react-native':{Platform:{OS}},'expo-constants':{default:{appOwnership}},'expo-web-browser':{openAuthSessionAsync:async(url,redirect)=>{opened++;assert.equal(redirect,'myscp://auth');return browserResult;}},'./supabase':{supabase:fakeSupabase},'./authLinks':links});
+ await moduleFor('web').signInWithGoogle(thread);assert.equal(assigned,'https://test.supabase.co/auth/v1/authorize');
+ assert.equal(request.provider,'google');assert.equal(request.options.skipBrowserRedirect,true);assert.equal(new URL(request.options.redirectTo).searchParams.get('bmThread'),thread);
+ assert.deepEqual(request.options.queryParams,{prompt:'select_account'});assert(!request.options.scopes,'No extra Google API scopes');
+ await moduleFor('android').signInWithGoogle();assert.equal(opened,1);
+ await assert.rejects(moduleFor('ios','expo').signInWithGoogle(),/Expo Go/);
+ fakeSupabase.auth.signInWithOAuth=async()=>({data:{},error:new Error('Provider disabled')});await assert.rejects(moduleFor('web').signInWithGoogle(),/Provider disabled/);
+ delete global.window;
+ const state=fs.readFileSync('src/state/AuthState.tsx','utf8');
+ assert(state.includes('signInWithPassword({ email, password })'));assert(state.includes('.eq("id", userId)'));
+ assert(!/\.upsert\(|\.insert\(|\.delete\(\)/.test(state),'Auth provider must not recreate/move user data');
+ const migration=fs.readFileSync('supabase/migrations/202612150001_google_profile_preservation.sql','utf8');
+ assert(migration.includes("coalesce(nullif(full_name, '')"));assert(!/set\s+(id|role|current_chaburah_id)\s*=/i.test(migration));
+ console.log('PASS Google web/native redirects, same-email identity delegation, duplicate PKCE handling, errors/cancellation, legacy and PKCE recovery, safe targets, preserved password login and no client profile/history writes.');
+})().catch(e=>{console.error(e.message);process.exitCode=1;});
