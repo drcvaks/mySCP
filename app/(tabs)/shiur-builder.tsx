@@ -39,8 +39,7 @@ import { canAccessBeisMidrash } from "../../src/shared/permissions";
 import { hebrewSectionLabels, loadMaterialLanguage, MaterialLanguage, materialLanguageName, materialTextStyle } from "../../src/shared/materialLanguages";
 import { buildPublishedCategoryTitle, defaultPacketTitle } from "../../src/shared/packetTitles";
 import { useMaterialLanguagePreference } from "../../src/shared/useMaterialLanguagePreference";
-import { sourceSheetsForNote } from "../../src/shared/noteSourceSheets";
-import { NoteSourceReferences } from "../../src/shared/NoteSourceReferences";
+import { NoteMaterialMenu } from "../../src/shared/NoteMaterialMenu";
 
 type BuilderCategory = Extract<ContentSourceType, "notes" | "qa" | "source">;
 type PacketListItem = ReviewPacket & { categories: BuilderCategory[]; itemCount: number };
@@ -105,8 +104,6 @@ export default function ShiurBuilderScreen() {
   const reviewWeeks = buildProgramWeeks(selectedProgramId, currentReviewWeek, Math.max(currentReviewWeek, week));
   const activeCategoryConfig = builderCategories.find((category) => category.key === activeCategory) ?? builderCategories[0];
   const chunkById = useMemo(() => new Map(chunks.map((chunk) => [chunk.id, chunk])), [chunks]);
-  const sourceSheetsByNoteId = useMemo(() => new Map(chunks.filter(chunk => chunk.sourceType === "notes")
-    .map(note => [note.id, sourceSheetsForNote(note, chunkById, links)])), [chunks, chunkById, links]);
   const selectedChunks = selectedIds.map((id) => chunkById.get(id)).filter((chunk): chunk is ContentChunk => Boolean(chunk));
   const selectedCategoryChunks = selectedChunks.filter((chunk) => chunk.sourceType === activeCategory);
   const categoryCounts = builderCategories.map((category) => ({
@@ -1278,7 +1275,7 @@ export default function ShiurBuilderScreen() {
               <PacketDocumentHeader language={contentLanguage} title={buildPublishedCategoryTitle(title, activeCategoryConfig.label, contentLanguage)}
                 meta={`${managedChaburah?.name ?? "My Chaburah"} - Week ${week}`} />
               {selectedCategoryChunks.map((chunk, index) => (
-                <DocumentChunk key={chunk.id} chunk={chunk} sources={sourceSheetsByNoteId.get(chunk.id)} coverage={coverageByChunkId.get(chunk.id) ?? []} index={index} showCoverageState showHeading={includesChunkHeading(chunk, chunkHeadingOptions)} />
+                <DocumentChunk key={chunk.id} chunk={chunk} coverage={coverageByChunkId.get(chunk.id) ?? []} index={index} showCoverageState showHeading={includesChunkHeading(chunk, chunkHeadingOptions)} />
               ))}
             </View>
           </View>
@@ -1345,7 +1342,6 @@ export default function ShiurBuilderScreen() {
                       <DocumentChunk
                         key={chunk.id}
                         chunk={chunk}
-                        sources={sourceSheetsByNoteId.get(chunk.id)}
                         coverage={coverageByChunkId.get(chunk.id) ?? []}
                         index={index}
                         showCoverageState
@@ -1355,8 +1351,9 @@ export default function ShiurBuilderScreen() {
                     ))}
                   </View>
                 </ScrollView>
+                <View style={localStyles.previewFooter}>
                 {!previewingPacket ? (
-                  <Row>
+                  <Row style={{ flexShrink: 1, maxWidth: "100%" }}>
                     {previewSection ? (
                       <Button
                         label={previewSection.chunks.every((chunk) => selectedIds.includes(chunk.id)) ? "Section Added" : "Add Section to Packet ->"}
@@ -1397,6 +1394,12 @@ export default function ShiurBuilderScreen() {
                     ) : null}
                   </Row>
                 ) : null}
+                <View style={{ marginLeft: "auto", maxWidth: "100%" }}>
+                <NoteMaterialMenu key={modalPreviewChunks.map(chunk => chunk.id).join(":")} notes={modalPreviewChunks}
+                  chunks={chunkById} links={links}
+                  renderMaterial={chunk => <DocumentChunk chunk={chunk} index={0} showNumber={false} showHeading={false} />} />
+                </View>
+                </View>
               </>
             ) : null}
           </Pressable>
@@ -1418,7 +1421,6 @@ function BuilderIconButton({ label, icon, onPress, disabled = false }: {
 
 function DocumentChunk({
   chunk,
-  sources = [],
   coverage = [],
   index,
   showCoverageState = false,
@@ -1426,7 +1428,6 @@ function DocumentChunk({
   showHeading = true
 }: {
   chunk: ContentChunk;
-  sources?: ContentChunk[];
   coverage?: ReviewPacketCoverage[];
   index: number;
   showCoverageState?: boolean;
@@ -1485,7 +1486,6 @@ function DocumentChunk({
           </Text>
         );
       })}
-      <NoteSourceReferences note={chunk} sources={sources} />
     </View>
   );
 }
@@ -2537,6 +2537,16 @@ const localStyles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     padding: theme.spacing.lg
+  },
+  previewFooter: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+    flexShrink: 0,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    paddingTop: 10
   },
   previewModal: {
     backgroundColor: theme.colors.background,

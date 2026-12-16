@@ -1,30 +1,37 @@
-const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const { bundle } = require('./bm_archive_review_browser_bundle.cjs');
-const { chromium } = require('../tmp/webkit-tests/node_modules/playwright');
-const root = path.resolve(__dirname, '..');
-const image = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(root, 'tmp/shiur-import-preview/challah-part1/assets/source-07.jpg')).toString('base64');
-const entry = `import React from 'react';import {createRoot} from 'react-dom/client';import {Modal,View,Text,ScrollView} from 'react-native';import {NoteSourceReferences} from '../src/shared/NoteSourceReferences';
-const note={id:'n',chunkCode:'HC1-B4',chunkTitle:'Notes',sourceType:'notes',workbookTitle:'Hafrashas Challah Part 1',language:'en'};
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {bundle}=require('./bm_archive_review_browser_bundle.cjs');
+const {chromium}=require('../tmp/webkit-tests/node_modules/playwright');
+const root=path.resolve(__dirname,'..');
+const image='data:image/jpeg;base64,'+fs.readFileSync(path.join(root,'tmp/shiur-import-preview/challah-part1/assets/source-07.jpg')).toString('base64');
+const entry=`import React,{useState} from 'react';import {createRoot} from 'react-dom/client';import {Modal,View,Text,ScrollView} from 'react-native';import {NoteMaterialMenu} from '../src/shared/NoteMaterialMenu';import {ImportDocument} from '../src/shared/ImportDocument';import {sourceSheetDocument} from '../src/shared/noteSourceSheets';import {Button} from '../src/shared/components';
+const note={id:'n',chunkCode:'HC1-B4',chunkTitle:'Notes',sourceType:'notes',workbookTitle:'Hafrashas Challah Part 1',programId:'winter-5787',language:'en'};
+const note2={...note,id:'n2',chunkCode:'HC1-B5'};
 const sources=[7,10].map(n=>({id:'s'+n,chunkCode:'HC1-S'+n,chunkTitle:'Source '+n,sourceType:'source',programId:'winter-5787',language:'he',contentDocument:{version:1,blocks:[{kind:'image',paragraph:1,uri:${JSON.stringify(image)},alt:'Actual Source Sheet',width:1000,height:1400}],footnotes:[]}}));
-createRoot(document.getElementById('app')).render(<Modal visible transparent><View style={{flex:1,padding:16,backgroundColor:'#eef2f8'}}><Text>Notes section preview</Text><ScrollView testID="notes-scroll" style={{flex:1}}><View style={{height:1200}}><Text>Original Notes remain open</Text></View><NoteSourceReferences note={note} sources={sources}/><NoteSourceReferences note={{...note,id:'empty'}} sources={[]}/></ScrollView></View></Modal>);`;
-const js = bundle({entry, overrides:[['react-native-safe-area-context','exports.useSafeAreaInsets=()=>({top:0,bottom:0,left:0,right:0});'],[path.join(root,'src/shared/documentAssets.ts'),'exports.resolveDocumentAssets=async docs=>docs;']]});
-(async()=>{
- const browser=await chromium.launch({channel:'msedge',headless:true});
- try{for(const width of [1280,390]){
-  const page=await browser.newPage({viewport:{width,height:850},isMobile:width<500,hasTouch:width<500});const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,#app{height:100%;margin:0}</style><div id="app"></div>');await page.addScriptTag({content:js});
-  const scroll=page.getByTestId('notes-scroll');await scroll.evaluate(e=>e.scrollTop=e.scrollHeight);
-  const button=page.getByRole('button').filter({hasText:'View Source S7'});await button.waitFor();
-  assert.equal(await page.getByText('Referenced Source Sheets',{exact:true}).count(),1);
-  const before=await scroll.evaluate(e=>e.scrollTop);await button.click();
-  const back=page.getByRole('button',{name:'Back to Notes',exact:true});await back.waitFor();
+const qa={...note,id:'qa',sourceType:'qa',chunkCode:'HC1-Q2',chunkTitle:'Review of Challah Today',contentDocument:{version:1,blocks:[{kind:'question',paragraph:1,marker:'2)',spans:[{text:'When is Challah required?',bold:true}]},{kind:'answer',paragraph:2,spans:[{text:'The original model answer. '},{text:'הלכה',bold:true}]}],footnotes:[]}};
+const chunks=new Map([note,note2,...sources,qa].map(c=>[c.id,c]));const links=[...sources.map(s=>({parentChunkId:note.id,relatedChunkId:s.id,relationType:'related_source'})),{parentChunkId:note.id,relatedChunkId:qa.id,relationType:'related_qa'},{parentChunkId:note2.id,relatedChunkId:qa.id,relationType:'related_qa'}];
+function App(){const [empty,setEmpty]=useState(false);const notes=empty?[{...note,id:'empty'}]:[note,note2];return <Modal visible transparent><View style={{flex:1,padding:16,backgroundColor:'#eef2f8',gap:12}}><Text>Notes section preview</Text><ScrollView testID="notes-scroll" style={{flex:1}}><View style={{height:1500}}><Text>Original Notes remain open</Text></View></ScrollView><View testID="footer" style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8,borderTopWidth:1,borderColor:'#d6dfed',paddingTop:10}}><Button label="Add Section to Packet" onPress={()=>window.added++}/><View style={{marginLeft:'auto',maxWidth:'100%'}}><NoteMaterialMenu key={empty?'empty':'section'} notes={notes} chunks={chunks} links={links} renderMaterial={c=>{const doc=sourceSheetDocument(c);return <ImportDocument language={c.language} blocks={doc.blocks} footnotes={doc.footnotes} compactSources={c.sourceType==='source'}/>}}/></View></View><Button label="Next test chunk" onPress={()=>setEmpty(true)}/></View></Modal>};createRoot(document.getElementById('app')).render(<App/>);`;
+const js=bundle({entry,overrides:[['react-native-safe-area-context','exports.useSafeAreaInsets=()=>({top:0,bottom:0,left:0,right:0});'],[path.join(root,'src/shared/documentAssets.ts'),'exports.resolveDocumentAssets=async docs=>docs;']]});
+(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{
+ for(const [width,height] of [[1280,850],[390,850],[844,390]]){
+  const page=await browser.newPage({viewport:{width,height},isMobile:width<900,hasTouch:width<900});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,#app{height:100%;margin:0}</style><div id="app"></div>');await page.evaluate(()=>window.added=0);await page.addScriptTag({content:js});
+  const scroll=page.getByTestId('notes-scroll'),sourceButton=page.getByRole('button',{name:'Source Sheets (2)',exact:true});await sourceButton.waitFor();
+  const initial=await sourceButton.boundingBox();await scroll.evaluate(e=>e.scrollTop=e.scrollHeight);assert.deepEqual(await sourceButton.boundingBox(),initial,'Toolbar stays fixed while Notes scroll');
+  const before=await scroll.evaluate(e=>e.scrollTop);await sourceButton.click();
+  const source=page.getByRole('button').filter({hasText:'Source S7'});await source.waitFor();assert.equal(await source.count(),1);
+  await page.waitForTimeout(400);const panel=await page.getByTestId('linked-material-panel').boundingBox();assert(panel.x>=0&&panel.x+panel.width<=width+1&&panel.y>=0&&panel.y+panel.height<=initial.y);
+  await page.screenshot({path:path.join(root,'tmp/note-material-menu-'+width+'.png')});await source.click();
   await page.waitForFunction(()=>[...document.images].some(i=>i.complete&&i.naturalWidth>0));
-  assert.equal(await page.getByText('Original Notes remain open',{exact:true}).count(),1);
-  const box=await back.boundingBox();assert(box.x>=0&&box.x+box.width<=width+1);
-  await back.click();await back.waitFor({state:'detached'});assert.equal(await scroll.evaluate(e=>e.scrollTop),before);
-  await button.click();await back.waitFor();await page.waitForTimeout(400);await page.keyboard.press('Escape');await back.waitFor({state:'detached'});
-  assert.equal(await scroll.evaluate(e=>e.scrollTop),before);assert.deepEqual(errors,[]);
-  await page.screenshot({path:path.join(root,'tmp/note-sources-'+width+'.png')});await page.close();
- }console.log('PASS desktop and mobile: source image loads, descriptive buttons, no empty footer, nested source closes/back/Escape preserve Notes and reading position.');}
- finally{await browser.close();}
-})().catch(e=>{console.error(e.message);process.exitCode=1;});
+  await page.getByRole('button',{name:'Back to Source Sheets',exact:true}).click();await source.waitFor();
+  await page.getByRole('button',{name:'Back to Notes',exact:true}).click();assert.equal(await scroll.evaluate(e=>e.scrollTop),before);
+  await page.getByRole('button',{name:'Q&A (1)',exact:true}).click();const question=page.getByRole('button').filter({hasText:'Question Q2'});await question.waitFor();assert.equal(await question.count(),1);await question.click();
+  await page.getByText('When is Challah required?',{exact:true}).waitFor();assert(await page.locator('strong').filter({hasText:'הלכה'}).count()>0);
+  await page.waitForTimeout(400);await page.keyboard.press('Escape');await page.getByRole('button',{name:'Back to Notes',exact:true}).waitFor({state:'detached'});
+  assert.equal(await scroll.evaluate(e=>e.scrollTop),before);assert.equal(await page.evaluate(()=>window.added),0);
+  const box=await sourceButton.boundingBox();assert(box.x>=0&&box.x+box.width<=width+1&&box.y+box.height<=height);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
+  await page.screenshot({path:path.join(root,'tmp/note-material-footer-'+width+'.png')});
+  await page.getByRole('button',{name:'Next test chunk',exact:true}).click();await page.getByRole('button',{name:'Source Sheets (0)',exact:true}).click();await page.getByText('No Source Sheets linked to this chunk.',{exact:true}).waitFor();
+  await page.close();
+ }console.log('PASS desktop, portrait and landscape: fixed footer, deduplicated Source/Q&A menus, images and Hebrew formatting, list/back/Escape, empty and changed-chunk states, unchanged Notes scroll and packet selection.');
+}finally{await browser.close();}})().catch(e=>{console.error(e.message);process.exitCode=1;});
