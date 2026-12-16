@@ -4,11 +4,11 @@ function load(file) {
   file = path.resolve(__dirname, '..', file);
   if (cache.has(file)) return cache.get(file).exports;
   const mod = { exports: {} }; cache.set(file, mod);
-  const js = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  const js = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   new Function('module', 'exports', 'require', js)(mod, mod.exports, name => load(path.relative(path.resolve(__dirname, '..'), path.resolve(path.dirname(file), name + '.ts'))));
   return mod.exports;
 }
-const { bmMaterialLabel: label, bmOrderedMaterials: order } = load('src/shared/bmMaterialLabels.ts');
+const { bmMaterialLabel: label, bmMaterialDescription: description, bmOrderedMaterials: order, bmSourceGroups: groupSources } = load('src/shared/bmMaterialLabels.ts');
 const { challahSourceLabels: catalog } = load('src/data/challahSourceLabels.ts');
 const source = (code, title = 'Source ' + code.split('S').at(-1)) => ({ code, title, source_type: 'source' });
 assert.equal(Object.keys(catalog).length, 160);
@@ -31,4 +31,13 @@ const mixed = [source('HC1-S10'), { code: 'HC1-C10', title: 'Ten', source_type: 
 assert.deepEqual(order(mixed).map(c => c.code), ['HC2-C2', 'HC1-C3', 'HC1-C10', 'HC1-S2', 'HC1-S10', 'HC3-Q01']);
 assert.equal(JSON.stringify(chunks), before);
 assert(sorted.every(c => chunks.includes(c)), 'Preserve IDs, content and linked objects');
+const repeated=[source('HC2-S90','Splitting the Dough'),source('HC2-S78','Splitting the Dough'),source('HC2-S79','Splitting the Dough')];
+assert.deepEqual(groupSources(repeated).map(g=>[g.description,g.chunks.map(c=>c.code)]),[['Splitting the Dough',['HC2-S78','HC2-S79','HC2-S90']]]);
+assert.equal(groupSources([...repeated,repeated[0]]).flatMap(g=>g.chunks).length,3);
+assert.equal(groupSources([source('HC1-S7'),source('HC1-S8')]).length,2,'Keep different descriptions distinct');
+assert.equal(groupSources([{...repeated[0],program_id:'winter-5787'},{...repeated[0],program_id:'summer-5787'}]).length,2);
+assert.deepEqual(groupSources(mixed).flatMap(g=>g.chunks).every(c=>c.source_type==='source'),true);
+assert.match(description(source('HC1-S7')),/Chazon Ish/);
+assert.equal(description({code:'HC2-Q12',title:'Freezing half the dough for next week',source_type:'qa'}),'Freezing half the dough for next week');
+assert.equal(description({code:'HC2-Q12',title:'Question 12',source_type:'qa'}),'');
 console.log('PASS: Notes descriptions, Notes/Source/Q&A grouping, natural section order, 160 source labels and unchanged canonical links.');

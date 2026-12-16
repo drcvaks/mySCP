@@ -22,3 +22,28 @@ export function bmOrderedMaterials<T extends Material>(chunks: readonly T[]): T[
     || chunkDisplayCode(a.code).localeCompare(chunkDisplayCode(b.code), "en", { numeric: true })
     || a.code.localeCompare(b.code, "en", { numeric: true }));
 }
+
+export function bmMaterialDescription(chunk: Material): string {
+  if (chunk.source_type === "source") {
+    const prefix = `View Source ${chunkDisplayCode(chunk.code)}`;
+    return bmMaterialLabel(chunk).slice(prefix.length).replace(/^ - /, "");
+  }
+  const title = chunk.title.trim();
+  return /^(Notes|Question\s*\d*|Q&A)$/i.test(title) ? "" : title;
+}
+
+export function bmSourceGroups<T extends Material>(chunks: readonly T[]): { description: string; chunks: T[] }[] {
+  const groups = new Map<string, { description: string; chunks: T[] }>();
+  const seen = new Set<string>();
+  for (const chunk of bmOrderedMaterials(chunks.filter(chunk => chunk.source_type === "source"))) {
+    const identity = JSON.stringify([chunk.program_id, chunk.code]);
+    if (seen.has(identity)) continue;
+    seen.add(identity);
+    const description = bmMaterialDescription(chunk);
+    const key = JSON.stringify([chunk.program_id, description]);
+    const group = groups.get(key) ?? { description, chunks: [] };
+    group.chunks.push(chunk);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}

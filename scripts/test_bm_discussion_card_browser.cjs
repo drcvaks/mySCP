@@ -1,0 +1,17 @@
+const path=require('node:path'),assert=require('node:assert/strict');
+const {bundle}=require('./bm_archive_review_browser_bundle.cjs');
+const {chromium}=require('../tmp/webkit-tests/node_modules/playwright');
+const root=path.resolve(__dirname,'..');
+const chunks=[...['L11','L6','L1'].map(code=>({id:code,code:'HC2-'+code,title:'Notes',source_type:'notes'})),...[90,79,78,80,81,82,87,88,89].map(n=>({id:'S'+n,code:'HC2-S'+n,title:'Source '+n,source_type:'source'})),...['Q12','Q10'].map(code=>({id:code,code:'HC2-'+code,title:'Question',source_type:'qa'}))];
+const js=bundle({entry:`import React from 'react';import {createRoot} from 'react-dom/client';import {View} from 'react-native';import {BmDiscussionCard} from '../src/shared/BmDiscussionCard';
+const thread={id:'test',title:'When a bakery sells dough or bread by preorder, who separates challah?',author_name:'Curated WhatsApp Discussion',category:'torah',status:'open',excerpt:'Commercial bakery, future division and leftovers. These excerpts reflect participants’ discussion, not an official SCP ruling.',reply_count:10,chunks:${JSON.stringify(chunks)}};
+createRoot(document.getElementById('app')).render(<View style={{padding:12,gap:12}}><BmDiscussionCard thread={thread} programLabel="Winter 5787" activityLabel="Dec 15, 5:39 PM" onOpen={()=>window.opened++}/><BmDiscussionCard thread={{...thread,id:'empty',title:'Another discussion',excerpt:'',chunks:[],reply_count:1,unread:true}} programLabel="Winter 5787" activityLabel="Today" onOpen={()=>window.opened++}/></View>);`});
+(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{for(const width of [1280,700,390,320]){
+const page=await browser.newPage({viewport:{width,height:900},isMobile:width<500,hasTouch:width<500});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#f6f8fc}</style><div id="app"></div>');await page.evaluate(()=>window.opened=0);await page.addScriptTag({content:js});
+const card=page.getByRole('button',{name:'Open discussion: When a bakery sells dough or bread by preorder, who separates challah?',exact:true});await card.waitFor();await page.waitForTimeout(150);
+const text=await card.innerText();assert(text.indexOf('L1')<text.indexOf('L6')&&text.indexOf('L6')<text.indexOf('L11'));assert(text.indexOf('78')<text.indexOf('88')&&text.indexOf('88')<text.indexOf('90'));assert(text.indexOf('Q10')<text.indexOf('Q12'));assert(!text.includes('S78'));assert.equal(await card.getByText('Source Sheets',{exact:true}).count(),1);
+assert.equal(await card.getByRole('button').count(),0,'Material tags remain part of whole-card target');await card.getByText('88',{exact:true}).click();assert.equal(await page.evaluate(()=>window.opened),1);await card.getByText('Open Discussion',{exact:true}).click();assert.equal(await page.evaluate(()=>window.opened),2);
+await page.getByText('1 reply - Today',{exact:true}).waitFor();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
+await page.screenshot({path:path.join(root,'tmp/bm-discussion-card-'+width+'.png'),fullPage:true});await page.close();
+}console.log('PASS desktop/tablet/phone discussion cards: ordered color groups, clear source numerals, whole-card clicks, empty/unread states and no overflow.');}finally{await browser.close();}})().catch(e=>{console.error(e.message);process.exitCode=1;});
